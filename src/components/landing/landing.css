@@ -1,0 +1,249 @@
+/* Ink: the blue surface of the header, the hero and the last section. It
+   redefines the theme tokens, so any component inside it adapts by itself. */
+.ink {
+  --background: oklch(0.29 0.125 268);
+  --foreground: oklch(0.98 0.006 262);
+  --card: oklch(0.36 0.135 268);
+  --card-foreground: oklch(0.98 0.006 262);
+  --primary: var(--marker);
+  --primary-foreground: var(--marker-foreground);
+  --muted: oklch(0.37 0.13 268);
+  --muted-foreground: oklch(0.85 0.045 268);
+  --border: oklch(1 0 0 / 20%);
+  --ring: var(--marker);
+  background: var(--background);
+  color: var(--foreground);
+}
+.dark .ink {
+  --background: oklch(0.25 0.1 268);
+  --card: oklch(0.32 0.115 268);
+  --muted: oklch(0.33 0.11 268);
+}
+
+/* Paper stays white in both themes, because it is a printed document. */
+.paper {
+  --foreground: oklch(0.23 0.035 268);
+  --muted-foreground: oklch(0.5 0.03 265);
+  background: oklch(0.995 0.002 262);
+  color: var(--foreground);
+}
+
+/* A word crossed by the highlighter. The marked copy lies on top and is
+   uncovered from left to right, so the text is readable all the time. */
+.sweep {
+  position: relative;
+  display: inline-block;
+  margin-inline: 0.12em;
+  white-space: nowrap;
+}
+.sweep-mark {
+  position: absolute;
+  inset: 0 -0.12em -0.1em;
+  padding-inline: 0.12em;
+  border-radius: 0.12em;
+  color: var(--marker-foreground);
+  background: linear-gradient(transparent 3%, var(--marker) 3%);
+}
+
+.use-case-name {
+  background:
+    linear-gradient(var(--marker), var(--marker)) no-repeat left center / 0% 88%;
+}
+@media (hover: hover) {
+  .use-case:hover .use-case-name {
+    color: var(--marker-foreground);
+    background-size: 100% 88%;
+  }
+}
+
+.faq summary::-webkit-details-marker {
+  display: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html:has(.landing) {
+    scroll-behavior: smooth;
+  }
+
+  .use-case-name {
+    transition:
+      background-size 320ms cubic-bezier(0.22, 1, 0.36, 1),
+      color 160ms;
+  }
+
+  /* --- On load --- */
+  .rise {
+    display: block;
+    overflow: hidden;
+    padding-bottom: 0.18em;
+    margin-bottom: -0.18em;
+    padding-inline: 0.14em;
+    margin-inline: -0.14em;
+  }
+  .rise > span {
+    display: block;
+    animation: rise 800ms cubic-bezier(0.16, 1, 0.3, 1) both;
+    animation-delay: calc(var(--i, 0) * 110ms);
+  }
+  .paper-in {
+    animation: paper-in 1000ms 150ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+  .sweep-load .sweep-mark {
+    animation: sweep 620ms 850ms cubic-bezier(0.65, 0, 0.35, 1) both;
+  }
+
+  /* --- Hero demo: question, highlighted line, answer --- */
+  .demo-question {
+    animation: pop 420ms 120ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+  .demo-line {
+    animation: marker-draw 480ms 650ms cubic-bezier(0.65, 0, 0.35, 1) both;
+  }
+  .demo-answer-fill {
+    transform-origin: top left;
+    animation: fly 620ms 1200ms cubic-bezier(0.5, 0, 0.15, 1) both;
+  }
+  .demo-answer-text {
+    animation: fade 260ms 1720ms ease-out both;
+  }
+  .demo-no-answer {
+    animation: pop 420ms 1200ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+  .demo-progress {
+    animation: grow-x var(--cycle) linear both;
+  }
+
+  /* --- When a visual enters the screen (see InView) --- */
+  [data-view="before"] :is(.view-pop, .view-fade) {
+    opacity: 0;
+  }
+  [data-view="before"] :is(.view-bar, .view-check) {
+    transform: scale(0);
+  }
+  [data-view="before"] .view-marker {
+    background-size: 0% 88%;
+  }
+  [data-view="before"] .sweep-mark {
+    clip-path: inset(0 100% 0 0);
+  }
+  [data-view="in"] .view-pop {
+    animation: pop 520ms cubic-bezier(0.16, 1, 0.3, 1) both;
+    animation-delay: var(--delay, 0ms);
+  }
+  [data-view="in"] .view-fade {
+    animation: fade 320ms ease-out both;
+    animation-delay: var(--delay, 0ms);
+  }
+  [data-view="in"] .view-bar {
+    animation: grow-x 900ms cubic-bezier(0.65, 0, 0.35, 1) both;
+    animation-delay: var(--delay, 0ms);
+  }
+  [data-view="in"] .view-check {
+    animation: grow 360ms cubic-bezier(0.16, 1, 0.3, 1) both;
+    animation-delay: var(--delay, 0ms);
+  }
+  [data-view="in"] .view-marker {
+    animation: marker-draw 520ms cubic-bezier(0.65, 0, 0.35, 1) both;
+    animation-delay: var(--delay, 0ms);
+  }
+  [data-view="in"] .sweep-mark {
+    animation: sweep 700ms 250ms cubic-bezier(0.65, 0, 0.35, 1) both;
+  }
+  .view-bar {
+    transform-origin: left;
+  }
+
+  .tone-answer {
+    animation: pop 380ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+
+  /* --- Tied to the scroll position; still where it is not supported --- */
+  @supports (animation-timeline: view()) {
+    .drift {
+      animation: drift linear both;
+      animation-timeline: view();
+    }
+    .drift-back {
+      animation-direction: reverse;
+    }
+  }
+
+  /* --- FAQ: opens with its real height where the browser can animate it --- */
+  .faq details {
+    interpolate-size: allow-keywords;
+  }
+  .faq details::details-content {
+    height: 0;
+    opacity: 0;
+    overflow: clip;
+    transition:
+      height 320ms cubic-bezier(0.22, 1, 0.36, 1),
+      opacity 220ms,
+      content-visibility 320ms allow-discrete;
+  }
+  .faq details[open]::details-content {
+    height: auto;
+    opacity: 1;
+  }
+}
+
+@keyframes rise {
+  from {
+    transform: translateY(105%);
+  }
+}
+@keyframes paper-in {
+  from {
+    transform: translateY(5rem) rotate(4deg);
+    opacity: 0;
+  }
+}
+@keyframes sweep {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+@keyframes pop {
+  from {
+    transform: translateY(0.9rem) scale(0.97);
+    opacity: 0;
+  }
+}
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+}
+/* The stroke leaves the document line and becomes the answer bubble. The demo
+   measures both and sets the variables. */
+@keyframes fly {
+  0% {
+    transform: translate(var(--fly-x, -3rem), var(--fly-y, 0))
+      scale(var(--fly-w, 1), var(--fly-h, 0.5));
+    opacity: 0;
+  }
+  8% {
+    opacity: 1;
+  }
+}
+@keyframes grow-x {
+  from {
+    transform: scaleX(0);
+  }
+}
+@keyframes grow {
+  from {
+    transform: scale(0);
+  }
+}
+@keyframes drift {
+  from {
+    transform: translateX(2%);
+  }
+  to {
+    transform: translateX(-32%);
+  }
+}
