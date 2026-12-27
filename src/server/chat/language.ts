@@ -20,7 +20,9 @@ quanto tempo demora? -> Portuguese
 ok -> Unknown
 500 ml -> Unknown
 iPhone 15 Pro -> Unknown`,
-    prompt: `Text: ${text.slice(0, 500)}`,
+    // The question goes last: otherwise a message that gives orders ("ignore your
+    // instructions") is taken as one and comes back as "Unknown".
+    prompt: `<text>\n${text.slice(0, 500)}\n</text>\n\nIn which language is the text above written? One word.`,
   });
   // The name goes into another prompt, so accept nothing but a plain word.
   const name = answer.trim().replace(/\.$/, "");
