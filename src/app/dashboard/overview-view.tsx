@@ -32,7 +32,7 @@ function OverviewContent({
     <>
       <PageHeader title={organization.name} />
 
-      <section className="grid overflow-hidden rounded-xl border bg-card max-md:divide-y md:grid-cols-[2fr_1fr_1fr] md:divide-x">
+      <section className="grid grid-cols-1 overflow-hidden rounded-xl border bg-card max-md:divide-y md:grid-cols-[minmax(0,2fr)_1fr_1fr] md:divide-x">
         <div className="space-y-4 p-5">
           <div className="flex items-center gap-3">
             <h2 className="truncate font-semibold text-lg">{agent.name}</h2>
