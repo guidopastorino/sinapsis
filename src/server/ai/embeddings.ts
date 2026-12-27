@@ -46,6 +46,8 @@ export async function embedQuery(text: string): Promise<number[]> {
   const { embedding } = await embed({
     model: embeddingModel,
     value: text,
+    // A customer is waiting, and there is a fallback without embeddings.
+    maxRetries: 1,
     providerOptions,
   });
   await redis

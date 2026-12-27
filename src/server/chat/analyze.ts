@@ -13,9 +13,16 @@ const analysisSchema = z.object({
   translatedQuery: z
     .string()
     .describe("searchQuery translated to the language of the documents"),
+  keywords: z
+    .string()
+    .describe("Search words and synonyms, in the language of the documents"),
 });
 
-export type MessageAnalysis = { language: string; searchQueries: string[] };
+export type MessageAnalysis = {
+  language: string;
+  searchQueries: string[];
+  keywords: string;
+};
 
 /**
  * Prepares the last customer message for the search and the answer. A follow-up
@@ -30,7 +37,11 @@ export async function analyzeMessage(
   message: string,
   defaultLanguage: string,
 ): Promise<MessageAnalysis> {
-  const fallback = { language: defaultLanguage, searchQueries: [message] };
+  const fallback = {
+    language: defaultLanguage,
+    searchQueries: [message],
+    keywords: message,
+  };
   const transcript = history
     .slice(-6)
     .map(({ role, content }) => `${role}: ${content}`)
@@ -48,7 +59,9 @@ language: the language of LAST_MESSAGE, as its English name ("Spanish", "English
 
 searchQuery: LAST_MESSAGE rewritten as one standalone question, in the same language, adding from the conversation only what is needed to understand it. If it is already standalone, copy it unchanged. Never add facts or answers.
 
-translatedQuery: searchQuery translated to ${defaultLanguage}, the language of the documents. If it is already in ${defaultLanguage}, copy it unchanged.`,
+translatedQuery: searchQuery translated to ${defaultLanguage}, the language of the documents. If it is already in ${defaultLanguage}, copy it unchanged.
+
+keywords: 5 to 10 single words in ${defaultLanguage} that a document answering the question would contain: its key nouns and verbs, plus synonyms and words of the same family (for "can I return it": return, returns, refund, exchange, days). No full sentences and no generic words like "company" or "product".`,
       prompt: `<conversation>
 ${transcript || "(empty)"}
 </conversation>
@@ -67,6 +80,7 @@ ${message}
         output.searchQuery.trim() || message,
         output.translatedQuery.trim() || message,
       ],
+      keywords: output.keywords.trim(),
     };
   } catch (error) {
     // The chat still works without this step, only less precisely.

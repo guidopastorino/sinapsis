@@ -79,16 +79,16 @@ export async function replyToMessage(input: ReplyInput): Promise<Response> {
   const { agent, conversationId, text } = input;
   const history = await saveCustomerMessage(input);
 
-  const { language, searchQueries } = await analyzeMessage(
+  const { language, searchQueries, keywords } = await analyzeMessage(
     history,
     text,
     AGENT_LANGUAGES[agent.language].english,
   );
-  const fragments = await searchKnowledge(
-    agent.organizationId,
-    searchQueries,
-    agent.language,
-  );
+  const fragments = await searchKnowledge(agent.organizationId, {
+    queries: searchQueries,
+    keywords,
+    language: agent.language,
+  });
 
   const result = streamText({
     model: chatModel,
