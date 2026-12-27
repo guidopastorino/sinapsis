@@ -3,6 +3,7 @@ name: Migrate database
 on:
   push:
     branches: [main]
+    paths: ["drizzle/**"]
 
 permissions:
   contents: read
