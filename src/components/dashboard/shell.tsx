@@ -127,7 +127,7 @@ function AccountMenu({
           {userEmail}
         </DropdownMenuLabel>
         <DropdownMenuSeparator />
-        <DropdownMenuItem onSelect={signOut}>
+        <DropdownMenuItem onSelect={() => signOut()}>
           <LogOutIcon /> Cerrar sesión
         </DropdownMenuItem>
       </DropdownMenuContent>
