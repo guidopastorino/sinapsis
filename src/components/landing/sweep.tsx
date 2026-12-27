@@ -10,11 +10,8 @@ export function Sweep({
   onLoad?: boolean;
 }) {
   return (
-    <span className={cn("sweep", onLoad && "sweep-load")}>
+    <span data-text={children} className={cn("sweep", onLoad && "sweep-load")}>
       {children}
-      <span aria-hidden="true" className="sweep-mark">
-        {children}
-      </span>
     </span>
   );
 }

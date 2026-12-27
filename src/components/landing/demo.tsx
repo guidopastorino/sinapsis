@@ -138,7 +138,7 @@ export function Demo() {
           {example.line ? (
             <p
               ref={answer}
-              className="relative w-fit max-w-[90%] px-4 py-2.5 text-marker-foreground"
+              className="relative w-fit max-w-[90%] text-balance px-4 py-2.5 text-marker-foreground"
             >
               <span
                 aria-hidden="true"
@@ -149,7 +149,7 @@ export function Demo() {
               </span>
             </p>
           ) : (
-            <p className="demo-no-answer w-fit max-w-[90%] rounded-2xl rounded-bl-sm border bg-card px-4 py-2.5 shadow-lg">
+            <p className="demo-no-answer w-fit max-w-[90%] text-balance rounded-2xl rounded-bl-sm border bg-card px-4 py-2.5 shadow-lg">
               {example.answer}
             </p>
           )}
