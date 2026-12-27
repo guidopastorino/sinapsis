@@ -1,0 +1,40 @@
+# Local development only. Every service uses an image already present on the
+# machine: `pull_policy: never` makes Compose fail instead of downloading one.
+name: knowgly
+
+services:
+  postgres:
+    # Same PostgreSQL 18 as `postgres:18`, plus the pgvector extension, which the
+    # official image does not ship and the knowledge base needs.
+    image: pgvector/pgvector:pg18
+    pull_policy: never
+    environment:
+      POSTGRES_USER: supportai
+      POSTGRES_PASSWORD: password
+      POSTGRES_DB: supportai
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U supportai -d supportai"]
+      interval: 2s
+      timeout: 3s
+      retries: 20
+
+  redis:
+    image: redis:7.4-alpine
+    pull_policy: never
+    ports:
+      - "127.0.0.1:6379:6379"
+    volumes:
+      - redis-data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 2s
+      timeout: 3s
+      retries: 20
+
+volumes:
+  postgres-data:
+  redis-data:
