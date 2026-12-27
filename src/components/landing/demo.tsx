@@ -1,101 +1,194 @@
 "use client";
 
-import { useState } from "react";
+import { PauseIcon, PlayIcon } from "lucide-react";
+import {
+  type CSSProperties,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from "react";
 import { cn } from "@/lib/utils";
 
-const LINES = [
-  "Envío a todo el país: $7.900.",
-  "Gratis en compras desde $60.000.",
-  "Los pedidos llegan en 4 a 7 días hábiles.",
-  "Cambios y devoluciones hasta 30 días después de la entrega.",
-  "Abrimos los sábados de 10 a 14 h.",
+const DOCUMENT = [
+  {
+    heading: "Envíos",
+    lines: [
+      "Envío a todo el país: $7.900.",
+      "Gratis en compras desde $60.000.",
+      "Los pedidos llegan en 4 a 7 días hábiles.",
+    ],
+  },
+  {
+    heading: "Cambios",
+    lines: ["Hasta 30 días después de la entrega, sin uso."],
+  },
+  { heading: "Horarios", lines: ["Abrimos los sábados de 10 a 14 h."] },
 ];
 
 const EXAMPLES = [
   {
-    language: "Español",
+    label: "Español",
     lang: "es",
     question: "¿Abren los sábados?",
-    line: 4,
+    line: "Abrimos los sábados de 10 a 14 h.",
     answer: "Sí, los sábados abrimos de 10 a 14 h.",
   },
   {
-    language: "English",
+    label: "English",
     lang: "en",
     question: "How long does delivery take?",
-    line: 2,
+    line: "Los pedidos llegan en 4 a 7 días hábiles.",
     answer: "Orders arrive within 4 to 7 business days.",
   },
   {
-    language: "Português",
+    label: "Português",
     lang: "pt",
-    question: "Posso devolver um produto?",
-    line: 3,
-    answer: "Sim, você pode devolver até 30 dias após a entrega.",
+    question: "Posso trocar um produto?",
+    line: "Hasta 30 días después de la entrega, sin uso.",
+    answer: "Sim, até 30 dias após a entrega, se o produto não foi usado.",
   },
   {
-    language: "Sin datos",
+    label: "Sin respuesta",
     lang: "es",
     question: "¿Tienen estacionamiento?",
     line: null,
-    answer: "No tengo información suficiente sobre estacionamiento.",
+    answer: "No tengo información sobre estacionamiento.",
   },
 ];
+
+const CYCLE_MS = 6000;
 
 /** Shows which line of the document each answer comes from. */
 export function Demo() {
   const [selected, setSelected] = useState(0);
+  const [playing, setPlaying] = useState(true);
+  const line = useRef<HTMLSpanElement>(null);
+  const answer = useRef<HTMLParagraphElement>(null);
   const example = EXAMPLES[selected];
 
+  useEffect(() => {
+    if (!playing) return;
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      setPlaying(false);
+      return;
+    }
+    const timer = setTimeout(
+      () => setSelected((selected + 1) % EXAMPLES.length),
+      CYCLE_MS,
+    );
+    return () => clearTimeout(timer);
+  }, [playing, selected]);
+
+  // biome-ignore lint/correctness/useExhaustiveDependencies: measure again for each example
+  useLayoutEffect(() => {
+    if (!line.current || !answer.current) return;
+    const from = line.current.getBoundingClientRect();
+    const to = answer.current.getBoundingClientRect();
+    const { style } = answer.current;
+    style.setProperty("--fly-x", `${from.left - to.left}px`);
+    style.setProperty("--fly-y", `${from.top - to.top}px`);
+    style.setProperty("--fly-w", `${from.width / to.width}`);
+    style.setProperty("--fly-h", `${from.height / to.height}`);
+  }, [selected]);
+
   return (
-    <figure className="overflow-hidden rounded-2xl border bg-card shadow-[0_24px_60px_-32px] shadow-primary/40">
-      <div className="border-b p-5 sm:p-6">
-        <p className="mb-3 text-muted-foreground text-sm">
-          envios-y-cambios.pdf
+    <figure
+      className="grid gap-y-5 md:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]"
+      style={{ "--cycle": `${CYCLE_MS}ms` } as CSSProperties}
+    >
+      <div className="paper paper-in -rotate-[1.5deg] rounded-sm px-6 pt-7 pb-8 shadow-[0_30px_60px_-20px_oklch(0.12_0.08_268/0.7)] sm:px-9 md:-mb-24 md:pt-9 md:pb-32">
+        <p className="font-heading font-semibold text-2xl leading-tight tracking-tight">
+          Envíos, cambios y horarios
         </p>
-        <ul className="space-y-1.5 leading-relaxed">
-          {LINES.map((line, index) => (
-            <li key={line}>
-              <span
-                key={index === example.line ? selected : "plain"}
-                className={cn(
-                  index === example.line && "marker marker-animated",
-                )}
-              >
-                {line}
-              </span>
-            </li>
-          ))}
-        </ul>
-      </div>
-      <div className="space-y-3 bg-muted/60 p-5 sm:p-6" aria-live="polite">
-        <p
-          lang={example.lang}
-          className="ml-auto w-fit max-w-[85%] rounded-2xl rounded-br-sm bg-primary px-4 py-2 text-primary-foreground"
-        >
-          {example.question}
-        </p>
-        <p
-          lang={example.lang}
-          className="w-fit max-w-[85%] rounded-2xl rounded-bl-sm border bg-card px-4 py-2"
-        >
-          {example.answer}
-        </p>
-      </div>
-      <figcaption className="flex flex-wrap gap-2 border-t p-4 sm:px-6">
-        <span className="sr-only">Elige una pregunta de ejemplo</span>
-        {EXAMPLES.map(({ language }, index) => (
-          <button
-            key={language}
-            type="button"
-            aria-pressed={index === selected}
-            onClick={() => setSelected(index)}
-            className="rounded-full border px-3 py-1 text-sm outline-none transition-colors hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50 aria-pressed:border-primary aria-pressed:bg-primary aria-pressed:text-primary-foreground"
-          >
-            {language}
-          </button>
+        <p className="mt-1 text-muted-foreground text-sm">Café Ñandú</p>
+        {DOCUMENT.map(({ heading, lines }) => (
+          <div key={heading} className="mt-5">
+            <p className="font-semibold">{heading}</p>
+            <ul className="mt-1 space-y-1 leading-relaxed">
+              {lines.map((text) => {
+                const marked = text === example.line;
+                return (
+                  <li key={text}>
+                    <span
+                      key={marked ? selected : "plain"}
+                      ref={marked ? line : undefined}
+                      className={cn(marked && "marker demo-line")}
+                    >
+                      {text}
+                    </span>
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
         ))}
-      </figcaption>
+      </div>
+
+      <div className="z-10 flex flex-col gap-5 md:-ml-12 md:py-10">
+        <div
+          key={selected}
+          lang={example.lang}
+          aria-live={playing ? "off" : "polite"}
+          className="flex min-h-44 flex-col gap-4 text-lg leading-snug"
+        >
+          <p className="demo-question ml-auto w-fit max-w-[85%] rounded-2xl rounded-br-sm bg-[oklch(0.52_0.17_268)] px-4 py-2.5 text-white shadow-lg">
+            {example.question}
+          </p>
+          {example.line ? (
+            <p
+              ref={answer}
+              className="relative w-fit max-w-[90%] px-4 py-2.5 text-marker-foreground"
+            >
+              <span
+                aria-hidden="true"
+                className="demo-answer-fill absolute inset-0 rounded-2xl rounded-bl-sm bg-marker shadow-lg"
+              />
+              <span className="demo-answer-text relative">
+                {example.answer}
+              </span>
+            </p>
+          ) : (
+            <p className="demo-no-answer w-fit max-w-[90%] rounded-2xl rounded-bl-sm border bg-card px-4 py-2.5 shadow-lg">
+              {example.answer}
+            </p>
+          )}
+        </div>
+
+        <figcaption className="flex flex-wrap items-center gap-2 md:pl-16">
+          <span className="sr-only">Elige una pregunta de ejemplo</span>
+          {EXAMPLES.map(({ label }, index) => (
+            <button
+              key={label}
+              type="button"
+              aria-pressed={index === selected}
+              onClick={() => {
+                setPlaying(false);
+                setSelected(index);
+              }}
+              className="relative overflow-hidden rounded-full border px-3 py-1.5 text-sm outline-none transition-colors hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/60 aria-pressed:bg-muted"
+            >
+              {playing && index === selected && (
+                <span
+                  aria-hidden="true"
+                  className="demo-progress absolute inset-0 origin-left bg-white/15"
+                />
+              )}
+              <span className="relative">{label}</span>
+            </button>
+          ))}
+          <button
+            type="button"
+            onClick={() => setPlaying(!playing)}
+            aria-label={
+              playing ? "Pausar los ejemplos" : "Reproducir los ejemplos"
+            }
+            className="grid size-8 place-items-center rounded-full outline-none transition-colors hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/60 [&_svg]:size-4"
+          >
+            {playing ? <PauseIcon /> : <PlayIcon />}
+          </button>
+        </figcaption>
+      </div>
     </figure>
   );
 }
