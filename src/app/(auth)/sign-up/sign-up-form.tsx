@@ -2,7 +2,6 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { FormField } from "@/components/form-field";
 import { Button } from "@/components/ui/button";
@@ -12,12 +11,12 @@ import { authClient } from "@/lib/auth-client";
 import { type SignUpInput, signUpSchema } from "@/lib/schemas";
 
 export function SignUpForm() {
-  const router = useRouter();
   const form = useForm<SignUpInput>({
     resolver: zodResolver(signUpSchema),
     defaultValues: { name: "", email: "", password: "" },
   });
-  const { errors, isSubmitting } = form.formState;
+  const { errors, isSubmitting, isSubmitSuccessful } = form.formState;
+  const isBusy = isSubmitting || isSubmitSuccessful;
 
   const onSubmit = form.handleSubmit(async (values) => {
     const { error } = await authClient.signUp.email(values);
@@ -33,7 +32,8 @@ export function SignUpForm() {
       });
       return;
     }
-    router.push("/dashboard");
+    // A full load leaves no password or previous data behind in the page.
+    window.location.assign("/dashboard");
   });
 
   return (
@@ -43,14 +43,12 @@ export function SignUpForm() {
       </h1>
       <FieldGroup>
         <FormField
-          id="name"
           label="Tu nombre"
           autoComplete="name"
           error={errors.name}
           {...form.register("name")}
         />
         <FormField
-          id="email"
           type="email"
           label="Email"
           autoComplete="email"
@@ -58,7 +56,6 @@ export function SignUpForm() {
           {...form.register("email")}
         />
         <FormField
-          id="password"
           type="password"
           label="Contraseña"
           description="Al menos 8 caracteres."
@@ -67,8 +64,8 @@ export function SignUpForm() {
           {...form.register("password")}
         />
         {errors.root && <FieldError>{errors.root.message}</FieldError>}
-        <Button type="submit" size="lg" disabled={isSubmitting}>
-          {isSubmitting && <Spinner />}
+        <Button type="submit" size="lg" disabled={isBusy}>
+          {isBusy && <Spinner />}
           Crear cuenta
         </Button>
       </FieldGroup>

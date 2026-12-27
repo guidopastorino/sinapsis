@@ -1,6 +1,6 @@
 "use client";
 
-import type { ComponentProps } from "react";
+import { type ComponentProps, useId } from "react";
 import {
   Field,
   FieldDescription,
@@ -9,8 +9,7 @@ import {
 } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 
-type FormFieldProps = ComponentProps<typeof Input> & {
-  id: string;
+type FormFieldProps = Omit<ComponentProps<typeof Input>, "id"> & {
   label: string;
   description?: string;
   error?: { message?: string };
@@ -18,12 +17,13 @@ type FormFieldProps = ComponentProps<typeof Input> & {
 
 /** Text input with its label, help text and validation error linked to it. */
 export function FormField({
-  id,
   label,
   description,
   error,
   ...props
 }: FormFieldProps) {
+  // Next.js keeps recent pages hidden in the document, so fixed ids would repeat.
+  const id = useId();
   const hintId = `${id}-hint`;
   const errorId = `${id}-error`;
   return (

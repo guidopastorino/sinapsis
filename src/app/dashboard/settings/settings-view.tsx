@@ -82,7 +82,6 @@ function OrganizationForm({ workspace }: { workspace: WorkspaceInfo }) {
       <h2 className="mb-5 font-semibold text-lg">Datos de la empresa</h2>
       <FieldGroup>
         <FormField
-          id="name"
           label="Nombre de la empresa"
           autoComplete="organization"
           disabled={!isOwner}
@@ -90,7 +89,6 @@ function OrganizationForm({ workspace }: { workspace: WorkspaceInfo }) {
           {...form.register("name")}
         />
         <FormField
-          id="slug"
           label="Identificador del enlace"
           description={
             dirtyFields.slug

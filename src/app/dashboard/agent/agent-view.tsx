@@ -2,6 +2,7 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation, useQueries, useQueryClient } from "@tanstack/react-query";
+import { useId } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { toast } from "sonner";
 import { Chat } from "@/components/chat/chat";
@@ -169,6 +170,7 @@ function Publication({ status, slug }: { status: AgentStatus; slug: string }) {
 }
 
 function SettingsForm({ agent }: { agent: AgentInfo }) {
+  const id = useId();
   const update = useUpdateAgent();
   const { status: _status, ...settings } = agent;
   const form = useForm<AgentSettings>({
@@ -194,17 +196,16 @@ function SettingsForm({ agent }: { agent: AgentInfo }) {
     >
       <FieldGroup>
         <FormField
-          id="name"
           label="Nombre del agente"
           error={errors.name}
           {...form.register("name")}
         />
         <Field data-invalid={Boolean(errors.welcomeMessage)}>
-          <FieldLabel htmlFor="welcomeMessage">
+          <FieldLabel htmlFor={`${id}-welcomeMessage`}>
             Mensaje de bienvenida
           </FieldLabel>
           <Textarea
-            id="welcomeMessage"
+            id={`${id}-welcomeMessage`}
             rows={3}
             aria-invalid={Boolean(errors.welcomeMessage)}
             {...form.register("welcomeMessage")}
@@ -216,9 +217,11 @@ function SettingsForm({ agent }: { agent: AgentInfo }) {
           name="language"
           render={({ field }) => (
             <Field>
-              <FieldLabel htmlFor="language">Idioma principal</FieldLabel>
+              <FieldLabel htmlFor={`${id}-language`}>
+                Idioma principal
+              </FieldLabel>
               <Select value={field.value} onValueChange={field.onChange}>
-                <SelectTrigger id="language" className="w-full">
+                <SelectTrigger id={`${id}-language`} className="w-full">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -241,9 +244,9 @@ function SettingsForm({ agent }: { agent: AgentInfo }) {
           name="tone"
           render={({ field }) => (
             <Field>
-              <FieldLabel htmlFor="tone">Tono</FieldLabel>
+              <FieldLabel htmlFor={`${id}-tone`}>Tono</FieldLabel>
               <Select value={field.value} onValueChange={field.onChange}>
-                <SelectTrigger id="tone" className="w-full">
+                <SelectTrigger id={`${id}-tone`} className="w-full">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -258,9 +261,9 @@ function SettingsForm({ agent }: { agent: AgentInfo }) {
           )}
         />
         <Field data-invalid={Boolean(errors.instructions)}>
-          <FieldLabel htmlFor="instructions">Instrucciones</FieldLabel>
+          <FieldLabel htmlFor={`${id}-instructions`}>Instrucciones</FieldLabel>
           <Textarea
-            id="instructions"
+            id={`${id}-instructions`}
             rows={6}
             placeholder="Por ejemplo: trata de usted a los clientes. Si preguntan por un producto, menciona también su precio."
             aria-invalid={Boolean(errors.instructions)}

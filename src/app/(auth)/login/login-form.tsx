@@ -2,7 +2,6 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { FormField } from "@/components/form-field";
 import { Button } from "@/components/ui/button";
@@ -12,12 +11,12 @@ import { authClient } from "@/lib/auth-client";
 import { type LoginInput, loginSchema } from "@/lib/schemas";
 
 export function LoginForm() {
-  const router = useRouter();
   const form = useForm<LoginInput>({
     resolver: zodResolver(loginSchema),
     defaultValues: { email: "", password: "" },
   });
-  const { errors, isSubmitting } = form.formState;
+  const { errors, isSubmitting, isSubmitSuccessful } = form.formState;
+  const isBusy = isSubmitting || isSubmitSuccessful;
 
   const onSubmit = form.handleSubmit(async (values) => {
     const { error } = await authClient.signIn.email(values);
@@ -32,7 +31,8 @@ export function LoginForm() {
       });
       return;
     }
-    router.push("/dashboard");
+    // A full load leaves no password or previous data behind in the page.
+    window.location.assign("/dashboard");
   });
 
   return (
@@ -42,7 +42,6 @@ export function LoginForm() {
       </h1>
       <FieldGroup>
         <FormField
-          id="email"
           type="email"
           label="Email"
           autoComplete="email"
@@ -50,7 +49,6 @@ export function LoginForm() {
           {...form.register("email")}
         />
         <FormField
-          id="password"
           type="password"
           label="Contraseña"
           autoComplete="current-password"
@@ -58,8 +56,8 @@ export function LoginForm() {
           {...form.register("password")}
         />
         {errors.root && <FieldError>{errors.root.message}</FieldError>}
-        <Button type="submit" size="lg" disabled={isSubmitting}>
-          {isSubmitting && <Spinner />}
+        <Button type="submit" size="lg" disabled={isBusy}>
+          {isBusy && <Spinner />}
           Iniciar sesión
         </Button>
       </FieldGroup>

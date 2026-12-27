@@ -53,7 +53,6 @@ export function Onboarding() {
         <form onSubmit={onSubmit} noValidate>
           <FieldGroup>
             <FormField
-              id="name"
               label="Nombre de la empresa"
               autoComplete="organization"
               error={errors.name}
@@ -67,7 +66,6 @@ export function Onboarding() {
               })}
             />
             <FormField
-              id="slug"
               label="Enlace del chat"
               description={publicChatUrl(slug || "tu-empresa")}
               autoCapitalize="none"
