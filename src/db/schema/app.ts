@@ -15,7 +15,7 @@ import type { AgentLanguage } from "../../lib/languages";
 import { organization } from "./auth";
 
 /** Output size of Amazon Titan Text Embeddings V2. */
-export const EMBEDDING_DIMENSIONS = 1024;
+export const EMBEDDING_DIMENSIONS = 1024 as const;
 
 const bytea = customType<{ data: Buffer }>({
   dataType: () => "bytea",
