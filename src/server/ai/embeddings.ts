@@ -11,13 +11,21 @@ const providerOptions = {
 
 const QUERY_CACHE_SECONDS = 60 * 60 * 24 * 7;
 
-/** Titan embeds one text per call, so documents are sent in parallel. */
-export async function embedDocuments(texts: string[]): Promise<number[][]> {
+/**
+ * Titan embeds one text per call and new AWS accounts allow few calls per
+ * minute, so keep the parallelism low and wait out a full minute of throttling
+ * (the SDK backs off 2, 4, 8, 16 and 32 seconds).
+ */
+export async function embedDocuments(
+  texts: string[],
+  abortSignal: AbortSignal,
+): Promise<number[][]> {
   const { embeddings } = await embedMany({
     model: embeddingModel,
     values: texts,
-    maxParallelCalls: 8,
-    maxRetries: 4,
+    maxParallelCalls: 4,
+    maxRetries: 5,
+    abortSignal,
     providerOptions,
   });
   return embeddings;

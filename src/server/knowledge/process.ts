@@ -6,11 +6,14 @@ import { embedDocuments } from "../ai/embeddings";
 import { splitIntoChunks } from "./chunk";
 import { DocumentError, extractText } from "./extract";
 
-const MAX_CHUNKS = 2000;
-const INSERT_BATCH = 200;
+const MAX_CHUNKS = 1000;
+const BATCH_SIZE = 20;
+/** Stops before the route's `maxDuration`, leaving time to save the state. */
+const TIME_LIMIT_MS = 280_000;
 
 /** Extracts, splits and embeds a pending document. Never throws. */
 export async function processDocument(documentId: string): Promise<void> {
+  const deadline = AbortSignal.timeout(TIME_LIMIT_MS);
   try {
     // Claiming the row first keeps two runs from processing the same document.
     const [claimed] = await db
@@ -33,43 +36,51 @@ export async function processDocument(documentId: string): Promise<void> {
       );
     }
 
-    // The file name often carries the topic ("envios.pdf"), so embed it too.
-    const embeddings = await embedDocuments(
-      chunks.map((chunk) => `${claimed.name}\n\n${chunk}`),
-    );
-    const rows = chunks.map((content, position) => ({
-      documentId,
-      organizationId: claimed.organizationId,
-      position,
-      content,
-      embedding: embeddings[position],
-    }));
+    // Each batch is saved as soon as it is ready, so a retry continues where
+    // the last run stopped. Searches ignore documents that are not ready.
+    const saved = await db
+      .select({ position: documentChunk.position })
+      .from(documentChunk)
+      .where(eq(documentChunk.documentId, documentId));
+    const done = new Set(saved.map((row) => row.position));
+    const missing = chunks
+      .map((content, position) => ({ content, position }))
+      .filter(({ position }) => !done.has(position));
 
-    await db.transaction(async (tx) => {
-      await tx
-        .delete(documentChunk)
-        .where(eq(documentChunk.documentId, documentId));
-      for (let start = 0; start < rows.length; start += INSERT_BATCH) {
-        await tx
-          .insert(documentChunk)
-          .values(rows.slice(start, start + INSERT_BATCH));
-      }
-      await tx
-        .update(document)
-        .set({ status: "ready", content: null })
-        .where(eq(document.id, documentId));
-    });
-  } catch (error) {
-    const isDocumentError = error instanceof DocumentError;
-    if (!isDocumentError) console.error("Document processing failed:", error);
+    for (let start = 0; start < missing.length; start += BATCH_SIZE) {
+      const batch = missing.slice(start, start + BATCH_SIZE);
+      // The file name often carries the topic ("envios.pdf"), so embed it too.
+      const embeddings = await embedDocuments(
+        batch.map(({ content }) => `${claimed.name}\n\n${content}`),
+        deadline,
+      );
+      await db.insert(documentChunk).values(
+        batch.map((chunk, index) => ({
+          ...chunk,
+          documentId,
+          organizationId: claimed.organizationId,
+          embedding: embeddings[index],
+        })),
+      );
+    }
+
     await db
       .update(document)
-      .set({
-        status: "error",
-        error: isDocumentError
-          ? error.message
-          : "No pudimos procesar el documento. Inténtalo de nuevo.",
-      })
+      .set({ status: "ready", content: null })
+      .where(eq(document.id, documentId));
+  } catch (error) {
+    if (!(error instanceof DocumentError)) {
+      console.error("Document processing failed:", error);
+    }
+    const reason =
+      error instanceof DocumentError
+        ? error.message
+        : deadline.aborted
+          ? "El documento es largo y no terminamos de procesarlo. Reintenta para continuar donde quedó."
+          : "No pudimos procesar el documento. Inténtalo de nuevo.";
+    await db
+      .update(document)
+      .set({ status: "error", error: reason })
       .where(
         and(
           eq(document.id, documentId),
