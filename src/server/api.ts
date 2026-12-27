@@ -1,4 +1,5 @@
 import "server-only";
+import { unstable_rethrow } from "next/navigation";
 import { z } from "zod";
 import { getSession, getWorkspace, type Workspace } from "./workspace";
 
@@ -18,6 +19,8 @@ export async function handle(run: () => Promise<Response>): Promise<Response> {
   try {
     return await run();
   } catch (error) {
+    // Next.js throws to stop prerendering when a handler reads the request.
+    unstable_rethrow(error);
     if (error instanceof ApiError) {
       return Response.json(
         { error: error.message },
