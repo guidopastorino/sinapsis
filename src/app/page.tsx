@@ -52,7 +52,8 @@ export default function Home() {
         <section className="mx-auto grid max-w-6xl items-center gap-12 px-5 py-12 lg:grid-cols-[1.05fr_1fr] lg:py-20">
           <div>
             <h1 className="font-semibold text-5xl leading-[1.02] tracking-tight sm:text-6xl">
-              Tus clientes preguntan. Tus documentos responden.
+              <span className="block">Tus clientes preguntan.</span>{" "}
+              <span className="block">Tus documentos responden.</span>
             </h1>
             <p className="mt-6 max-w-[52ch] text-lg text-muted-foreground">
               Crea un agente de IA que contesta con la información de tu
