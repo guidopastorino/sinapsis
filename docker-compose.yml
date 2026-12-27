@@ -1,11 +1,7 @@
-# Local development only. Every service uses an image already present on the
-# machine: `pull_policy: never` makes Compose fail instead of downloading one.
 name: knowgly
 
 services:
   postgres:
-    # Same PostgreSQL 18 as `postgres:18`, plus the pgvector extension, which the
-    # official image does not ship and the knowledge base needs.
     image: pgvector/pgvector:pg18
     pull_policy: never
     environment:
