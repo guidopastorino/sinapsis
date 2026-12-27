@@ -16,7 +16,7 @@ export function Logo({
         className,
       )}
     >
-      <span className="marker mx-0 mr-px">Know</span>gly
+      <span className="marker mx-0 px-[0.25em]">Sinapsis</span>
     </Link>
   );
 }

@@ -13,7 +13,7 @@ export const metadata: Metadata = {
   metadataBase: new URL(
     process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000",
   ),
-  title: { default: "Knowgly", template: "%s · Knowgly" },
+  title: { default: "Sinapsis", template: "%s · Sinapsis" },
   description:
     "Crea un agente de IA que responde a tus clientes con la información de tu empresa.",
 };

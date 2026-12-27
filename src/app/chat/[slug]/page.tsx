@@ -56,7 +56,7 @@ async function PublicChat({ params }: Pick<Props, "params">) {
   return (
     <Chat
       endpoint={`/api/chat/${slug}`}
-      storageKey={`knowgly:chat:${slug}`}
+      storageKey={`sinapsis:chat:${slug}`}
       agentName={agent.name}
       organizationName={agent.organizationName}
       welcomeMessage={agent.welcomeMessage}

@@ -1,4 +1,4 @@
-name: knowgly
+name: sinapsis
 
 services:
   postgres:

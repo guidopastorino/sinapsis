@@ -1,6 +1,6 @@
-# Knowgly
+# Sinapsis
 
-Knowgly lets companies create an AI customer service agent, feed it with their own documents and share it through a public link. Customers chat without an account, and the agent answers in the language they write in.
+Sinapsis lets companies create an AI customer service agent, feed it with their own documents and share it through a public link. Customers chat without an account, and the agent answers in the language they write in.
 
 ## Stack
 

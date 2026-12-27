@@ -19,7 +19,7 @@ function assertValidOrganization(data: { name?: string; slug?: string }) {
 }
 
 export const auth = betterAuth({
-  appName: "Knowgly",
+  appName: "Sinapsis",
   baseURL: env.BETTER_AUTH_URL,
   secret: env.BETTER_AUTH_SECRET,
   database: drizzleAdapter(db, { provider: "pg", schema }),
