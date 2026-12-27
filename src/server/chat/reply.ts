@@ -1,7 +1,6 @@
 import "server-only";
 import {
   createUIMessageStreamResponse,
-  type ModelMessage,
   streamText,
   toUIMessageStream,
 } from "ai";
@@ -14,10 +13,13 @@ import type { AgentProfile } from "../agents";
 import { chatModel } from "../ai/models";
 import { ApiError } from "../api";
 import { searchKnowledge } from "../knowledge/search";
-import { analyzeMessage } from "./analyze";
-import { buildInstructions } from "./prompt";
+import { resolveLanguage } from "./language";
+import { planSearch } from "./plan-search";
+import { buildInstructions, wrapCustomerMessage } from "./prompt";
 
 const HISTORY_LENGTH = 10;
+
+type HistoryMessage = { role: "user" | "assistant"; content: string };
 
 type ReplyInput = {
   agent: AgentProfile;
@@ -28,7 +30,9 @@ type ReplyInput = {
 };
 
 /** Saves the customer's message and returns the previous ones, oldest first. */
-async function saveCustomerMessage(input: ReplyInput): Promise<ModelMessage[]> {
+async function saveCustomerMessage(
+  input: ReplyInput,
+): Promise<HistoryMessage[]> {
   const { agent, conversationId, messageId, text, isPreview } = input;
 
   await db
@@ -79,16 +83,20 @@ export async function replyToMessage(input: ReplyInput): Promise<Response> {
   const { agent, conversationId, text } = input;
   const history = await saveCustomerMessage(input);
 
-  const { language, searchQueries, keywords } = await analyzeMessage(
-    history,
-    text,
-    AGENT_LANGUAGES[agent.language].english,
-  );
-  const fragments = await searchKnowledge(agent.organizationId, {
-    queries: searchQueries,
-    keywords,
-    language: agent.language,
-  });
+  const mainLanguage = AGENT_LANGUAGES[agent.language].english;
+  const previousQuestions = history
+    .filter(({ role }) => role === "user")
+    .map(({ content }) => content)
+    .reverse();
+  const [language, fragments] = await Promise.all([
+    resolveLanguage([text, ...previousQuestions], mainLanguage),
+    planSearch(history, text, mainLanguage).then((plan) =>
+      searchKnowledge(agent.organizationId, {
+        ...plan,
+        language: agent.language,
+      }),
+    ),
+  ]);
 
   const result = streamText({
     model: chatModel,
@@ -102,7 +110,16 @@ export async function replyToMessage(input: ReplyInput): Promise<Response> {
       language,
       fragments,
     }),
-    messages: [...history, { role: "user", content: text }],
+    messages: [
+      ...history,
+      {
+        role: "user",
+        content: wrapCustomerMessage(text, {
+          language,
+          hasKnowledge: fragments.length > 0,
+        }),
+      },
+    ],
     onEnd: async ({ text: answer }) => {
       if (!answer.trim()) return;
       await db
