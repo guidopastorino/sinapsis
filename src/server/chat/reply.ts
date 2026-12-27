@@ -84,7 +84,11 @@ export async function replyToMessage(input: ReplyInput): Promise<Response> {
     text,
     AGENT_LANGUAGES[agent.language].english,
   );
-  const fragments = await searchKnowledge(agent.organizationId, searchQueries);
+  const fragments = await searchKnowledge(
+    agent.organizationId,
+    searchQueries,
+    agent.language,
+  );
 
   const result = streamText({
     model: chatModel,
