@@ -1,3 +1,5 @@
+import { formatNumber } from "./format";
+
 type Plan = {
   name: string;
   /** Pesos per month. */
@@ -16,3 +18,10 @@ export const PLANS = {
 export type PlanId = keyof typeof PLANS;
 
 export const MAX_DOCUMENTS = 30;
+
+export const PRO_FEATURES = [
+  `${formatNumber(PLANS.pro.responses)} respuestas a clientes por mes`,
+  `${PLANS.pro.testResponses} pruebas por mes desde el panel, aparte`,
+  `Hasta ${MAX_DOCUMENTS} documentos`,
+  "Historial completo de conversaciones",
+];

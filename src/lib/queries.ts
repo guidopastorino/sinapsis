@@ -2,6 +2,7 @@ import { keepPreviousData, queryOptions } from "@tanstack/react-query";
 import { api } from "./api-client";
 import type {
   AgentInfo,
+  Billing,
   ConversationDetail,
   ConversationPage,
   DocumentItem,
@@ -22,6 +23,18 @@ export const workspaceQuery = queryOptions({
 export const agentQuery = queryOptions({
   queryKey: ["agent"],
   queryFn: () => api<AgentInfo>("/api/agent"),
+});
+
+export const billingQuery = queryOptions({
+  queryKey: ["billing"],
+  queryFn: () => api<Billing>("/api/billing"),
+  // Follow a payment until Mercado Pago confirms it.
+  refetchInterval: ({ state }) => {
+    const subscription = state.data?.subscription?.state;
+    return subscription === "pending" || subscription === "activating"
+      ? 5000
+      : false;
+  },
 });
 
 export const documentsQuery = queryOptions({

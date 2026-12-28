@@ -8,6 +8,7 @@ import { ConversationList } from "@/components/dashboard/conversation-list";
 import { PageHeader } from "@/components/dashboard/page-header";
 import { PublicLink } from "@/components/dashboard/public-link";
 import { QueryState } from "@/components/dashboard/query-state";
+import { UsageAlert } from "@/components/dashboard/usage-alert";
 import { Button } from "@/components/ui/button";
 import { overviewQuery } from "@/lib/queries";
 import type { Overview } from "@/lib/types";
@@ -31,6 +32,7 @@ function OverviewContent({
   return (
     <>
       <PageHeader title={organization.name} />
+      <UsageAlert />
 
       <section className="grid grid-cols-1 overflow-hidden rounded-xl border bg-card max-md:divide-y md:grid-cols-[minmax(0,2fr)_1fr_1fr] md:divide-x">
         <div className="space-y-4 p-5">

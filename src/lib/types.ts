@@ -83,9 +83,7 @@ export type Billing = {
   responses: UsageCount;
   /** Null when the tests count as normal answers. */
   testResponses: UsageCount | null;
-  subscription: {
-    state: SubscriptionState;
-    payerEmail: string;
-    amount: number;
-  } | null;
+  subscription: { state: SubscriptionState; amount: number } | null;
+  /** Suggested email of the Mercado Pago account. */
+  payerEmail: string;
 };

@@ -1,6 +1,7 @@
 import "server-only";
 import { PLANS } from "@/lib/plans";
 import type { Billing, SubscriptionState } from "@/lib/types";
+import { getSession } from "../workspace";
 import {
   getLiveSubscription,
   refreshSubscription,
@@ -32,7 +33,8 @@ export async function getBilling(organizationId: string): Promise<Billing> {
     );
   }
 
-  const [live, period] = await Promise.all([
+  const [session, live, period] = await Promise.all([
+    getSession(),
     getLiveSubscription(organizationId),
     getPlanPeriod(organizationId),
   ]);
@@ -46,10 +48,7 @@ export async function getBilling(organizationId: string): Promise<Billing> {
       plan.testResponses === null
         ? null
         : { used: testResponses, limit: plan.testResponses },
-    subscription: live && {
-      state: stateOf(live),
-      payerEmail: live.payerEmail,
-      amount: live.amount,
-    },
+    subscription: live && { state: stateOf(live), amount: live.amount },
+    payerEmail: live?.payerEmail ?? session?.user.email ?? "",
   };
 }
