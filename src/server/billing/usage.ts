@@ -79,7 +79,10 @@ export async function takeResponse(
     })
     .returning({ count: column });
   if (taken.length === 0) {
-    throw new ApiError(402, "No quedan respuestas en el plan de este mes.");
+    throw new ApiError(
+      402,
+      "Se ha alcanzado el límite de respuestas del asistente para esta organización. Inténtalo de nuevo más tarde.",
+    );
   }
 
   return async () => {
