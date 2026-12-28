@@ -56,7 +56,9 @@ export function PlanView() {
 
 function CurrentPlan({ billing }: { billing: Billing }) {
   const { plan, periodEnd, responses, testResponses, subscription } = billing;
-  const isEnding = plan === "pro" && !subscription;
+  const state = subscription?.state;
+  const willRenew = state === "active" || state === "overdue";
+  const isEnding = plan === "pro" && !willRenew;
   return (
     <section className="space-y-5 rounded-xl border bg-card p-5">
       <div className="flex flex-wrap items-center gap-3">
@@ -76,7 +78,7 @@ function CurrentPlan({ billing }: { billing: Billing }) {
       {testResponses && (
         <UsageMeter label="Pruebas desde el panel" {...testResponses} />
       )}
-      {subscription?.state !== "overdue" && (
+      {state !== "overdue" && (
         <p className="text-muted-foreground text-sm">
           {isEnding
             ? `Tu plan Pro termina el ${formatDate(periodEnd)}.`
