@@ -1,7 +1,12 @@
 "use client";
 
-import { useMutation, useQueries, useQueryClient } from "@tanstack/react-query";
-import { CheckIcon } from "lucide-react";
+import {
+  useMutation,
+  useQueries,
+  useQuery,
+  useQueryClient,
+} from "@tanstack/react-query";
+import { CheckIcon, RefreshCwIcon } from "lucide-react";
 import { toast } from "sonner";
 import { PageHeader } from "@/components/dashboard/page-header";
 import { QueryState } from "@/components/dashboard/query-state";
@@ -25,6 +30,7 @@ import { formatDate, formatPesos } from "@/lib/format";
 import { PLANS, PRO_FEATURES } from "@/lib/plans";
 import { billingQuery, workspaceQuery } from "@/lib/queries";
 import type { Billing } from "@/lib/types";
+import { cn } from "@/lib/utils";
 
 export function PlanView() {
   const [billing, workspace] = useQueries({
@@ -61,6 +67,7 @@ function CurrentPlan({ billing }: { billing: Billing }) {
         <Badge variant={plan === "pro" ? "default" : "secondary"}>
           Plan {PLANS[plan].name}
         </Badge>
+        <RefreshButton />
       </div>
       <UsageMeter
         label={
@@ -81,6 +88,27 @@ function CurrentPlan({ billing }: { billing: Billing }) {
         </p>
       )}
     </section>
+  );
+}
+
+function RefreshButton() {
+  const { refetch, isFetching } = useQuery(billingQuery);
+  const refresh = async () => {
+    const { error } = await refetch();
+    if (error) toast.error(error.message);
+  };
+  return (
+    <Button
+      variant="ghost"
+      size="icon"
+      className="ml-auto"
+      aria-label="Actualizar consumo"
+      title="Actualizar consumo"
+      disabled={isFetching}
+      onClick={refresh}
+    >
+      <RefreshCwIcon className={cn(isFetching && "animate-spin")} />
+    </Button>
   );
 }
 
