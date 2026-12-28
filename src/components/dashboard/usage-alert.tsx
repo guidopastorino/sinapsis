@@ -18,10 +18,7 @@ export function UsageAlert() {
   if (used < limit * WARNING_SHARE) return null;
 
   return (
-    <section
-      role="status"
-      className="mb-6 flex flex-wrap items-center gap-3 rounded-xl border bg-card p-5"
-    >
+    <output className="mb-6 flex flex-wrap items-center gap-3 rounded-xl border bg-card p-5">
       <p className="min-w-0 flex-1 basis-72">
         {used >= limit
           ? `Tu agente dejó de responder: usaste las ${limit} respuestas de tu plan. Se renuevan el ${formatDate(periodEnd)}.`
@@ -32,6 +29,6 @@ export function UsageAlert() {
           {plan === "free" ? "Pasar a Pro" : "Ver plan"}
         </Link>
       </Button>
-    </section>
+    </output>
   );
 }

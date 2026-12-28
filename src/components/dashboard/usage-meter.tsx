@@ -18,11 +18,7 @@ export function UsageMeter({
         </span>
       </div>
       <div
-        role="meter"
-        aria-label={label}
-        aria-valuenow={used}
-        aria-valuemin={0}
-        aria-valuemax={limit}
+        aria-hidden="true"
         className="mt-2 h-2 overflow-hidden rounded-full bg-muted"
       >
         <div

@@ -161,11 +161,11 @@ function SubscriptionNote({ billing }: { billing: Billing }) {
       return <p>Todavía no terminaste el pago en Mercado Pago.</p>;
     case "activating":
       return (
-        <p role="status" className="flex gap-2.5">
-          <Spinner className="mt-1 shrink-0" />
+        <output className="flex gap-2.5">
+          <Spinner aria-hidden="true" className="mt-1 shrink-0" />
           Mercado Pago está procesando el primer cobro. Puede tardar un rato: tu
           plan se activa solo, aunque cierres esta página.
-        </p>
+        </output>
       );
     case "active":
       return <p>Se renueva el {formatDate(periodEnd)} con Mercado Pago.</p>;
