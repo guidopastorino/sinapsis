@@ -5,6 +5,7 @@ import { HowItWorks } from "@/components/landing/how-it-works";
 import { InView } from "@/components/landing/in-view";
 import { Insights } from "@/components/landing/insights";
 import { Languages } from "@/components/landing/languages";
+import { Pricing } from "@/components/landing/pricing";
 import { Sweep } from "@/components/landing/sweep";
 import { UseCases } from "@/components/landing/use-cases";
 import { Logo } from "@/components/logo";
@@ -15,6 +16,7 @@ import "@/components/landing/landing.css";
 const SECTIONS = [
   { href: "#idiomas", label: "Idiomas" },
   { href: "#como-funciona", label: "Cómo funciona" },
+  { href: "#precio", label: "Precio" },
   { href: "#preguntas", label: "Preguntas" },
 ];
 
@@ -71,6 +73,7 @@ export default function Home() {
         <HowItWorks />
         <Insights />
         <UseCases />
+        <Pricing />
         <Faq />
 
         <section className="ink">
