@@ -20,6 +20,10 @@ export class MercadoPagoError extends Error {
 const subscriptionSchema = z.object({
   id: z.string(),
   status: z.enum(["pending", "authorized", "paused", "cancelled"]),
+});
+
+/** Mercado Pago leaves `init_point` out once a subscription is cancelled. */
+const newSubscriptionSchema = subscriptionSchema.extend({
   init_point: z.url(),
 });
 
@@ -67,7 +71,14 @@ async function call<T extends z.ZodType>(
       String(body?.message ?? "no details"),
     );
   }
-  return schema.parse(body);
+  const result = schema.safeParse(body);
+  if (!result.success) {
+    // Not a ZodError: the API would show it as a mistake of the user.
+    throw new Error(
+      `Unexpected answer from Mercado Pago to ${method} ${path}: ${z.prettifyError(result.error)}`,
+    );
+  }
+  return result.data;
 }
 
 /**
@@ -79,7 +90,7 @@ export function createSubscription(input: {
   organizationId: string;
   payerEmail: string;
 }) {
-  return call(subscriptionSchema, "/preapproval", {
+  return call(newSubscriptionSchema, "/preapproval", {
     method: "POST",
     json: {
       reason: `Sinapsis ${PLANS.pro.name}`,
