@@ -5,11 +5,12 @@ import { db } from "@/db";
 import { subscription, usage } from "@/db/schema";
 import { PLANS } from "@/lib/plans";
 import { ApiError } from "../api";
-import { type PlanPeriod, resolvePlanPeriod } from "./period";
+import {
+  chargeCheckInterval,
+  type PlanPeriod,
+  resolvePlanPeriod,
+} from "./period";
 import { refreshSubscription } from "./subscriptions";
-
-/** How often to look for a charge that nobody has told us about. */
-const CHARGE_CHECK_MS = 60 * 60 * 1000;
 
 export async function getPlanPeriod(
   organizationId: string,
@@ -26,11 +27,11 @@ export async function getPlanPeriod(
     .where(eq(subscription.organizationId, organizationId));
 
   const now = new Date();
-  for (const { id, status, syncedAt, periodEnd } of subscriptions) {
-    const isChargeDue =
-      status === "authorized" && (!periodEnd || periodEnd < now);
-    if (isChargeDue && now.getTime() - syncedAt.getTime() > CHARGE_CHECK_MS) {
-      after(() => refreshSubscription(id, CHARGE_CHECK_MS));
+  for (const item of subscriptions) {
+    const interval = chargeCheckInterval(item, now);
+    const age = now.getTime() - item.syncedAt.getTime();
+    if (interval !== null && age > interval) {
+      after(() => refreshSubscription(item.id, interval));
     }
   }
   return resolvePlanPeriod(subscriptions, now);

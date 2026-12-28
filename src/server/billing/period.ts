@@ -20,6 +20,10 @@ export type PlanPeriod = { plan: PlanId; start: Date; end: Date };
  */
 const RENEWAL_GRACE_MS = 3 * 24 * 60 * 60 * 1000;
 
+/** A first charge is ready in about a minute, and the customer is waiting. */
+const FIRST_CHARGE_CHECK_MS = 60 * 1000;
+const RENEWAL_CHECK_MS = 60 * 60 * 1000;
+
 /** Argentina has no daylight saving time. */
 const ARGENTINA_OFFSET_MS = 3 * 60 * 60 * 1000;
 
@@ -48,6 +52,19 @@ function isActive({ status, periodEnd }: PaidPeriod, now: Date): boolean {
   // Once cancelled or paused there is no renewal to wait for.
   const grace = status === "authorized" ? RENEWAL_GRACE_MS : 0;
   return now.getTime() < periodEnd.getTime() + grace;
+}
+
+/**
+ * How often to look for a charge that nobody has told us about, or null if none
+ * is expected now.
+ */
+export function chargeCheckInterval(
+  { status, periodEnd }: PaidPeriod,
+  now: Date,
+): number | null {
+  if (status !== "authorized") return null;
+  if (!periodEnd) return FIRST_CHARGE_CHECK_MS;
+  return periodEnd < now ? RENEWAL_CHECK_MS : null;
 }
 
 /** Plan of a company now, and the period its answers are counted in. */

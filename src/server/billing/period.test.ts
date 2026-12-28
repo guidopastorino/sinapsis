@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { addMonth, type PaidPeriod, resolvePlanPeriod } from "./period";
+import {
+  addMonth,
+  chargeCheckInterval,
+  type PaidPeriod,
+  resolvePlanPeriod,
+} from "./period";
 
 const date = (iso: string) => new Date(iso);
 
@@ -81,5 +86,25 @@ describe("resolvePlanPeriod", () => {
       date("2027-01-20T00:00:00Z"),
     );
     expect(period.start).toEqual(start);
+  });
+});
+
+describe("chargeCheckInterval", () => {
+  const now = date("2027-01-20T00:00:00Z");
+  const unpaid = { periodStart: null, periodEnd: null };
+
+  it("looks for the first charge every minute", () => {
+    expect(chargeCheckInterval(paid(unpaid), now)).toBe(60_000);
+  });
+
+  it("looks for a late renewal every hour", () => {
+    const late = date("2027-02-11T00:00:00Z");
+    expect(chargeCheckInterval(paid(), late)).toBe(3_600_000);
+  });
+
+  it("does not look when no charge is expected", () => {
+    expect(chargeCheckInterval(paid(), now)).toBeNull();
+    const cancelled = paid({ ...unpaid, status: "cancelled" });
+    expect(chargeCheckInterval(cancelled, now)).toBeNull();
   });
 });
