@@ -43,9 +43,14 @@ const chargeSchema = z
     }),
   );
 
+/** For about a minute after a payment, its charge is listed without an id. */
+const unfinishedChargeSchema = z
+  .object({ id: z.null().optional() })
+  .transform(() => null);
+
 const chargePageSchema = z.object({
   paging: z.object({ total: z.number() }),
-  results: z.array(chargeSchema),
+  results: z.array(z.union([unfinishedChargeSchema, chargeSchema])),
 });
 
 async function call<T extends z.ZodType>(
@@ -135,18 +140,20 @@ export const getCharge = (id: string) =>
 
 async function searchCharges(filter: Record<string, string>) {
   const charges: Charge[] = [];
+  let offset = 0;
   for (;;) {
     const query = new URLSearchParams({
       ...filter,
       limit: String(PAGE_SIZE),
-      offset: String(charges.length),
+      offset: String(offset),
     });
     const { paging, results } = await call(
       chargePageSchema,
       `/authorized_payments/search?${query}`,
     );
-    charges.push(...results);
-    if (results.length === 0 || charges.length >= paging.total) return charges;
+    charges.push(...results.filter((charge) => charge !== null));
+    offset += results.length;
+    if (results.length === 0 || offset >= paging.total) return charges;
   }
 }
 

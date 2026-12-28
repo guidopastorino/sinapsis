@@ -9,9 +9,8 @@ vi.mock("../env", () => ({
   },
 }));
 
-const { cancelSubscription, createPlan, getSubscription } = await import(
-  "./mercado-pago"
-);
+const { cancelSubscription, createPlan, getSubscription, listCharges } =
+  await import("./mercado-pago");
 
 const answer = (body: unknown) =>
   vi.stubGlobal("fetch", async () => Response.json(body));
@@ -30,5 +29,34 @@ describe("Mercado Pago subscriptions", () => {
     const error = await createPlan("o").catch((reason) => reason);
     expect(error).toBeInstanceOf(Error);
     expect(error).not.toBeInstanceOf(ZodError);
+  });
+});
+
+describe("Mercado Pago charges", () => {
+  const charge = {
+    id: 7,
+    preapproval_id: "s",
+    date_created: "2026-12-28T19:34:37.000-04:00",
+    payment: { status: "approved" },
+  };
+  const { id: _, ...unfinished } = charge;
+
+  it("skips a charge that has no id yet, without asking forever", async () => {
+    const pages = [
+      { paging: { total: 3 }, results: [unfinished, charge] },
+      { paging: { total: 3 }, results: [{ ...charge, id: 8 }] },
+    ];
+    const offsets: (string | null)[] = [];
+    vi.stubGlobal("fetch", async (url: string) => {
+      offsets.push(new URL(url).searchParams.get("offset"));
+      return Response.json(pages.shift());
+    });
+    expect((await listCharges("s")).map(({ id }) => id)).toEqual(["7", "8"]);
+    expect(offsets).toEqual(["0", "2"]);
+  });
+
+  it("still rejects a charge with other data missing", async () => {
+    answer({ paging: { total: 1 }, results: [{ id: 7 }] });
+    await expect(listCharges("s")).rejects.toThrow("Unexpected answer");
   });
 });
