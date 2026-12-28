@@ -1,14 +1,11 @@
 "use client";
 
-import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation, useQueries, useQueryClient } from "@tanstack/react-query";
 import { CheckIcon } from "lucide-react";
-import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 import { PageHeader } from "@/components/dashboard/page-header";
 import { QueryState } from "@/components/dashboard/query-state";
 import { UsageMeter } from "@/components/dashboard/usage-meter";
-import { FormField } from "@/components/form-field";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -22,13 +19,11 @@ import {
 } from "@/components/ui/alert-dialog";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { FieldGroup } from "@/components/ui/field";
 import { Spinner } from "@/components/ui/spinner";
 import { api } from "@/lib/api-client";
 import { formatDate, formatPesos } from "@/lib/format";
 import { PLANS, PRO_FEATURES } from "@/lib/plans";
 import { billingQuery, workspaceQuery } from "@/lib/queries";
-import { type PayerInput, payerSchema } from "@/lib/schemas";
 import type { Billing } from "@/lib/types";
 
 export function PlanView() {
@@ -98,7 +93,7 @@ function Subscription({
 }) {
   const { plan, subscription } = billing;
   const state = subscription?.state;
-  const canSubscribe = !state || state === "pending" || state === "paused";
+  const canSubscribe = !state || state === "paused";
 
   return (
     <section className="space-y-5 rounded-xl border bg-card p-5">
@@ -130,14 +125,11 @@ function Subscription({
           Solo el propietario puede cambiar el plan.
         </p>
       ) : canSubscribe ? (
-        <SubscribeForm
-          defaultEmail={billing.payerEmail}
-          action={
-            state === "pending"
-              ? "Continuar con el pago"
-              : plan === "pro" || state === "paused"
-                ? "Volver a suscribirme"
-                : "Pasar a Pro"
+        <SubscribeButton
+          label={
+            plan === "pro" || state === "paused"
+              ? "Volver a suscribirme"
+              : "Pasar a Pro"
           }
         />
       ) : (
@@ -159,8 +151,6 @@ function SubscriptionNote({ billing }: { billing: Billing }) {
     );
   }
   switch (subscription.state) {
-    case "pending":
-      return <p>Todavía no terminaste el pago en Mercado Pago.</p>;
     case "activating":
       return (
         <output className="flex gap-2.5">
@@ -188,45 +178,29 @@ function SubscriptionNote({ billing }: { billing: Billing }) {
   }
 }
 
-function SubscribeForm({
-  defaultEmail,
-  action,
-}: {
-  defaultEmail: string;
-  action: string;
-}) {
-  const form = useForm<PayerInput>({
-    resolver: zodResolver(payerSchema),
-    defaultValues: { payerEmail: defaultEmail },
-  });
+function SubscribeButton({ label }: { label: string }) {
   const subscribe = useMutation({
-    mutationFn: (json: PayerInput) =>
-      api<{ checkoutUrl: string }>("/api/billing", { method: "POST", json }),
+    mutationFn: () =>
+      api<{ checkoutUrl: string }>("/api/billing", { method: "POST" }),
     onSuccess: ({ checkoutUrl }) => window.location.assign(checkoutUrl),
     onError: (error) => toast.error(error.message),
   });
-  const isBusy = subscribe.isPending || subscribe.isSuccess;
 
   return (
-    <form
-      onSubmit={form.handleSubmit((values) => subscribe.mutate(values))}
-      noValidate
-    >
-      <FieldGroup>
-        <FormField
-          label="Email de tu cuenta de Mercado Pago"
-          description="Tiene que ser el mismo con el que pagas, o Mercado Pago rechaza el pago."
-          type="email"
-          autoComplete="email"
-          error={form.formState.errors.payerEmail}
-          {...form.register("payerEmail")}
-        />
-        <Button type="submit" size="lg" disabled={isBusy}>
-          {isBusy && <Spinner />}
-          {action}
-        </Button>
-      </FieldGroup>
-    </form>
+    <div className="space-y-3">
+      <Button
+        size="lg"
+        className="w-full"
+        disabled={subscribe.isPending}
+        onClick={() => subscribe.mutate()}
+      >
+        {subscribe.isPending && <Spinner />}
+        {label}
+      </Button>
+      <p className="text-muted-foreground text-sm">
+        Pagas en Mercado Pago y vuelves aquí con el plan activo.
+      </p>
+    </div>
   );
 }
 

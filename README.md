@@ -31,14 +31,14 @@ Each chat message makes at least three Nova Lite calls and one Titan call, and e
 
 ### Mercado Pago
 
-The Pro plan is a monthly subscription without an associated plan, created with status `pending` and paid in Mercado Pago's checkout. It needs:
+The Pro plan is a monthly subscription. To pay it, each company gets its own Mercado Pago plan, which is only a payment link: the subscription is created when the customer pays, and the plan it came from tells which company paid. The link is reused until then, and closed after the payment. It needs:
 
 - `MERCADOPAGO_ACCESS_TOKEN`: production access token of the application. Subscriptions have no test credentials, so to test use the production token of an application created with a **seller test account**, and pay with a **buyer test account** of the same country.
 - `MERCADOPAGO_WEBHOOK_SECRET`: secret signature of the application's webhooks.
 
 In the application's Webhooks section, set the URL `https://<your domain>/api/webhooks/mercadopago` and turn on the events **Planes y suscripciones** and **Pagos**.
 
-Mercado Pago cannot reach or return to `localhost`: to test locally, open a tunnel and set `NEXT_PUBLIC_APP_URL` and `BETTER_AUTH_URL` to its HTTPS address. In the plan page, write the email of the account that pays, because Mercado Pago rejects the payment if it is another one.
+Mercado Pago cannot reach or return to `localhost`: to test locally, open a tunnel and set `NEXT_PUBLIC_APP_URL` and `BETTER_AUTH_URL` to its HTTPS address. Pay in a browser window where only the buyer test account is signed in, because the checkout uses that session.
 
 ## Commands
 

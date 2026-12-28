@@ -61,18 +61,12 @@ export type Overview = {
 };
 
 /**
- * - `pending`: the customer has not paid yet.
  * - `activating`: authorized, waiting for the first charge.
  * - `active`: the current month is paid.
  * - `overdue`: the renewal could not be charged yet.
  * - `paused`: Mercado Pago stopped charging.
  */
-export type SubscriptionState =
-  | "pending"
-  | "activating"
-  | "active"
-  | "overdue"
-  | "paused";
+export type SubscriptionState = "activating" | "active" | "overdue" | "paused";
 
 export type UsageCount = { used: number; limit: number };
 
@@ -84,6 +78,4 @@ export type Billing = {
   /** Null when the tests count as normal answers. */
   testResponses: UsageCount | null;
   subscription: { state: SubscriptionState; amount: number } | null;
-  /** Suggested email of the Mercado Pago account. */
-  payerEmail: string;
 };

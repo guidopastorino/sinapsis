@@ -9,8 +9,9 @@ vi.mock("../env", () => ({
   },
 }));
 
-const { cancelSubscription, createSubscription, getSubscription } =
-  await import("./mercado-pago");
+const { cancelSubscription, createPlan, getSubscription } = await import(
+  "./mercado-pago"
+);
 
 const answer = (body: unknown) =>
   vi.stubGlobal("fetch", async () => Response.json(body));
@@ -24,12 +25,9 @@ describe("Mercado Pago subscriptions", () => {
     expect((await getSubscription("s")).status).toBe("cancelled");
   });
 
-  it("needs the payment page of a new subscription", async () => {
-    answer({ id: "s", status: "pending" });
-    const error = await createSubscription({
-      organizationId: "o",
-      payerEmail: "buyer@example.com",
-    }).catch((reason) => reason);
+  it("needs the payment page of a new plan", async () => {
+    answer({ id: "p" });
+    const error = await createPlan("o").catch((reason) => reason);
     expect(error).toBeInstanceOf(Error);
     expect(error).not.toBeInstanceOf(ZodError);
   });

@@ -20,12 +20,10 @@ export class MercadoPagoError extends Error {
 const subscriptionSchema = z.object({
   id: z.string(),
   status: z.enum(["pending", "authorized", "paused", "cancelled"]),
+  preapproval_plan_id: z.string().nullish(),
 });
 
-/** Mercado Pago leaves `init_point` out once a subscription is cancelled. */
-const newSubscriptionSchema = subscriptionSchema.extend({
-  init_point: z.url(),
-});
+const planSchema = z.object({ id: z.string(), init_point: z.url() });
 
 const chargeSchema = z
   .object({
@@ -82,30 +80,44 @@ async function call<T extends z.ZodType>(
 }
 
 /**
- * Creates a monthly subscription with no payment method: the customer chooses
- * it in the page of `init_point`. Mercado Pago rejects the payment if that
- * person's account has a different email.
+ * Creates a plan with its own payment page. The subscription does not exist
+ * until someone pays there, with the Mercado Pago account they prefer.
  */
-export function createSubscription(input: {
-  organizationId: string;
-  payerEmail: string;
-}) {
-  return call(newSubscriptionSchema, "/preapproval", {
+export function createPlan(organizationId: string) {
+  return call(planSchema, "/preapproval_plan", {
     method: "POST",
     json: {
       reason: `Sinapsis ${PLANS.pro.name}`,
-      external_reference: input.organizationId,
-      payer_email: input.payerEmail,
+      external_reference: organizationId,
       auto_recurring: {
         frequency: 1,
         frequency_type: "months",
         transaction_amount: PLANS.pro.price,
         currency_id: "ARS",
       },
-      back_url: new URL("/dashboard/plan", env.NEXT_PUBLIC_APP_URL).href,
-      status: "pending",
+      back_url: new URL("/api/billing/return", env.NEXT_PUBLIC_APP_URL).href,
     },
   });
+}
+
+/** Closes the payment page. The subscriptions made with it stay active. */
+export const closePlan = (id: string) =>
+  call(
+    z.object({ id: z.string() }),
+    `/preapproval_plan/${encodeURIComponent(id)}`,
+    {
+      method: "PUT",
+      json: { status: "cancelled" },
+    },
+  );
+
+export async function listPlanSubscriptions(planId: string) {
+  const query = new URLSearchParams({ preapproval_plan_id: planId });
+  const { results } = await call(
+    z.object({ results: z.array(subscriptionSchema) }),
+    `/preapproval/search?${query}`,
+  );
+  return results;
 }
 
 export const getSubscription = (id: string) =>

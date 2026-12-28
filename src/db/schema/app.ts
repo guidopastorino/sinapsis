@@ -180,7 +180,33 @@ export const subscriptionStatus = pgEnum("subscription_status", [
 ]);
 
 /**
- * Subscriptions created in Mercado Pago. A company gets a new row each time it
+ * Links to pay the Pro plan. Each one is a Mercado Pago plan made for a single
+ * company, which tells us who paid. A company has at most one open link: it is
+ * reused until someone pays, and then it is closed.
+ */
+export const checkout = pgTable(
+  "checkout",
+  {
+    /** Id of the plan ("preapproval_plan") in Mercado Pago. */
+    id: text("id").primaryKey(),
+    organizationId: text("organization_id")
+      .notNull()
+      .references(() => organization.id, { onDelete: "cascade" }),
+    /** Monthly price in whole pesos. */
+    amount: integer("amount").notNull(),
+    url: text("url").notNull(),
+    isOpen: boolean("is_open").default(true).notNull(),
+    /** Last time we looked for a payment made with this link. */
+    syncedAt: timestamp("synced_at", { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+    createdAt,
+  },
+  (table) => [index("checkout_organization_idx").on(table.organizationId)],
+);
+
+/**
+ * Subscriptions paid in Mercado Pago. A company gets a new row each time it
  * subscribes again, because a cancelled subscription cannot be reactivated.
  */
 export const subscription = pgTable(
@@ -192,11 +218,8 @@ export const subscription = pgTable(
       .notNull()
       .references(() => organization.id, { onDelete: "cascade" }),
     status: subscriptionStatus("status").notNull(),
-    payerEmail: text("payer_email").notNull(),
     /** Monthly price in whole pesos, fixed when the company subscribed. */
     amount: integer("amount").notNull(),
-    /** Mercado Pago page where the customer pays. */
-    checkoutUrl: text("checkout_url").notNull(),
     /** Last approved charge and the month it pays for. Empty until then. */
     paidChargeId: text("paid_charge_id"),
     periodStart: timestamp("period_start", { withTimezone: true }),

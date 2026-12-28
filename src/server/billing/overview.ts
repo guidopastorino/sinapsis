@@ -1,9 +1,9 @@
 import "server-only";
 import { PLANS } from "@/lib/plans";
 import type { Billing, SubscriptionState } from "@/lib/types";
-import { getSession } from "../workspace";
 import {
-  getLiveSubscription,
+  getLiveSubscriptions,
+  refreshCheckout,
   refreshSubscription,
   type Subscription,
 } from "./subscriptions";
@@ -17,15 +17,16 @@ const isPaidUp = ({ periodEnd }: Subscription) =>
   periodEnd !== null && periodEnd > new Date();
 
 function stateOf(live: Subscription): SubscriptionState {
-  if (live.status === "authorized") {
-    if (isPaidUp(live)) return "active";
-    return live.periodEnd ? "overdue" : "activating";
-  }
-  return live.status === "paused" ? "paused" : "pending";
+  if (live.status === "paused") return "paused";
+  if (isPaidUp(live)) return "active";
+  return live.periodEnd ? "overdue" : "activating";
 }
 
 export async function getBilling(organizationId: string): Promise<Billing> {
-  const known = await getLiveSubscription(organizationId);
+  await refreshCheckout(organizationId, WAITING_MAX_AGE_MS).catch((error) =>
+    console.error("Checkout refresh failed:", error),
+  );
+  const [known] = await getLiveSubscriptions(organizationId);
   if (known) {
     await refreshSubscription(
       known.id,
@@ -33,9 +34,8 @@ export async function getBilling(organizationId: string): Promise<Billing> {
     );
   }
 
-  const [session, live, period] = await Promise.all([
-    getSession(),
-    getLiveSubscription(organizationId),
+  const [[live], period] = await Promise.all([
+    getLiveSubscriptions(organizationId),
     getPlanPeriod(organizationId),
   ]);
   const { responses, testResponses } = await getUsage(organizationId, period);
@@ -48,7 +48,6 @@ export async function getBilling(organizationId: string): Promise<Billing> {
       plan.testResponses === null
         ? null
         : { used: testResponses, limit: plan.testResponses },
-    subscription: live && { state: stateOf(live), amount: live.amount },
-    payerEmail: live?.payerEmail ?? session?.user.email ?? "",
+    subscription: live ? { state: stateOf(live), amount: live.amount } : null,
   };
 }

@@ -29,12 +29,8 @@ export const billingQuery = queryOptions({
   queryKey: ["billing"],
   queryFn: () => api<Billing>("/api/billing"),
   // Follow a payment until Mercado Pago confirms it.
-  refetchInterval: ({ state }) => {
-    const subscription = state.data?.subscription?.state;
-    return subscription === "pending" || subscription === "activating"
-      ? 5000
-      : false;
-  },
+  refetchInterval: ({ state }) =>
+    state.data?.subscription?.state === "activating" ? 5000 : false,
 });
 
 export const documentsQuery = queryOptions({

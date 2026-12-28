@@ -1,8 +1,7 @@
-import { payerSchema } from "@/lib/schemas";
-import { ApiError, handlePrivate, readJson } from "@/server/api";
+import { ApiError, handlePrivate } from "@/server/api";
 import { getBilling } from "@/server/billing/overview";
 import {
-  startSubscription,
+  startCheckout,
   stopSubscription,
 } from "@/server/billing/subscriptions";
 import type { Workspace } from "@/server/workspace";
@@ -21,13 +20,12 @@ export function GET() {
   );
 }
 
-/** Starts a subscription and returns the page to pay it. */
-export function POST(request: Request) {
+/** Returns the page to pay the Pro plan. */
+export function POST() {
   return handlePrivate(async (workspace) => {
     requireOwner(workspace);
-    const { payerEmail } = await readJson(request, payerSchema);
     return Response.json(
-      { checkoutUrl: await startSubscription(workspace.id, payerEmail) },
+      { checkoutUrl: await startCheckout(workspace.id) },
       { status: 201 },
     );
   });
