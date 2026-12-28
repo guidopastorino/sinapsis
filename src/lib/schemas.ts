@@ -56,6 +56,10 @@ export const agentPatchSchema = agentSettingsSchema
   .extend({ status: z.enum(AGENT_STATUSES) })
   .partial();
 
+export const payerSchema = z.object({
+  payerEmail: z.email("Ingresa un email válido").toLowerCase(),
+});
+
 export const MAX_MESSAGE_LENGTH = 2000;
 
 export const chatRequestSchema = z.object({
@@ -73,6 +77,7 @@ export const chatRequestSchema = z.object({
 
 export type LoginInput = z.infer<typeof loginSchema>;
 export type SignUpInput = z.infer<typeof signUpSchema>;
+export type PayerInput = z.infer<typeof payerSchema>;
 export type OrganizationInput = z.infer<typeof organizationSchema>;
 export type AgentSettings = z.infer<typeof agentSettingsSchema>;
 export type AgentPatch = z.infer<typeof agentPatchSchema>;

@@ -1,23 +1,39 @@
 import "server-only";
 import { and, eq, sql } from "drizzle-orm";
+import { after } from "next/server";
 import { db } from "@/db";
 import { subscription, usage } from "@/db/schema";
 import { PLANS } from "@/lib/plans";
 import { ApiError } from "../api";
 import { type PlanPeriod, resolvePlanPeriod } from "./period";
+import { refreshSubscription } from "./subscriptions";
+
+/** How often to look for a charge that nobody has told us about. */
+const CHARGE_CHECK_MS = 60 * 60 * 1000;
 
 export async function getPlanPeriod(
   organizationId: string,
 ): Promise<PlanPeriod> {
   const subscriptions = await db
     .select({
+      id: subscription.id,
       status: subscription.status,
+      syncedAt: subscription.syncedAt,
       periodStart: subscription.periodStart,
       periodEnd: subscription.periodEnd,
     })
     .from(subscription)
     .where(eq(subscription.organizationId, organizationId));
-  return resolvePlanPeriod(subscriptions, new Date());
+
+  const now = new Date();
+  for (const { id, status, syncedAt, periodEnd } of subscriptions) {
+    const isChargeDue =
+      status === "authorized" && (!periodEnd || periodEnd < now);
+    if (isChargeDue && now.getTime() - syncedAt.getTime() > CHARGE_CHECK_MS) {
+      after(() => refreshSubscription(id, CHARGE_CHECK_MS));
+    }
+  }
+  return resolvePlanPeriod(subscriptions, now);
 }
 
 const inPeriod = (organizationId: string, { start }: PlanPeriod) =>
