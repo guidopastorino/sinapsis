@@ -48,6 +48,17 @@ function writeStored(key: string, value: string | null) {
   } catch {}
 }
 
+type Refusal = "tooMany" | "dailyLimit" | "noResponses";
+
+/** Why the server refused a message, or null if it did not. */
+function refusalOf(response: Response): Refusal | null {
+  if (response.status === 402) return "noResponses";
+  if (response.status !== 429) return null;
+  return Number(response.headers.get("Retry-After")) > 60
+    ? "dailyLimit"
+    : "tooMany";
+}
+
 async function restoreSession(endpoint: string, id: string): Promise<Session> {
   const response = await fetch(`${endpoint}?conversationId=${id}`);
   // Keep the id after a server problem, so the conversation is not lost.
@@ -124,7 +135,7 @@ function Conversation({
   onReset: () => void;
 }) {
   const [input, setInput] = useState("");
-  const [wasLimited, setWasLimited] = useState(false);
+  const [refusal, setRefusal] = useState<Refusal | null>(null);
   const scroller = useRef<HTMLDivElement>(null);
   const stickToBottom = useRef(true);
   const textarea = useRef<HTMLTextAreaElement>(null);
@@ -137,7 +148,7 @@ function Conversation({
       api: endpoint,
       fetch: async (url, init) => {
         const response = await fetch(url, init);
-        setWasLimited(response.status === 429);
+        setRefusal(refusalOf(response));
         return response;
       },
       // The server keeps the history, so send only the new message.
@@ -234,12 +245,12 @@ function Conversation({
         )}
         {error && (
           <div role="alert" className="space-y-2 text-sm">
-            <p className="text-destructive">
-              {wasLimited ? labels.tooMany : labels.error}
-            </p>
-            <Button variant="outline" size="sm" onClick={() => regenerate()}>
-              {labels.retry}
-            </Button>
+            <p className="text-destructive">{labels[refusal ?? "error"]}</p>
+            {(refusal === null || refusal === "tooMany") && (
+              <Button variant="outline" size="sm" onClick={() => regenerate()}>
+                {labels.retry}
+              </Button>
+            )}
           </div>
         )}
       </div>
