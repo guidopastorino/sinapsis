@@ -39,7 +39,7 @@ export function Onboarding() {
     <>
       <header className="flex items-center justify-between px-5 py-4">
         <Logo />
-        <Button variant="ghost" onClick={() => signOut()}>
+        <Button variant="ghost" onClick={signOut}>
           Cerrar sesión
         </Button>
       </header>

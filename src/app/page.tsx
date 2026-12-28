@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { AccountNav } from "@/components/landing/account-nav";
 import { Demo } from "@/components/landing/demo";
 import { Faq } from "@/components/landing/faq";
 import { HowItWorks } from "@/components/landing/how-it-works";
@@ -33,7 +32,9 @@ export default function Home() {
             ))}
           </nav>
           <ThemeToggle />
-          <AccountNav />
+          <Button asChild>
+            <Link href="/login">Probar ahora</Link>
+          </Button>
         </div>
       </header>
 
