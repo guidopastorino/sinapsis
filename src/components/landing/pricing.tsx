@@ -12,7 +12,7 @@ export function Pricing() {
     >
       <div>
         <h2 className="font-semibold text-4xl leading-[1.05] tracking-tight sm:text-5xl">
-          Un solo plan, en pesos
+          Un solo plan
         </h2>
         <p className="mt-5 max-w-[42ch] text-lg text-muted-foreground">
           Crea tu cuenta y pruébalo con {PLANS.free.responses} respuestas por
@@ -28,7 +28,7 @@ export function Pricing() {
           <span className="font-heading font-semibold text-5xl tracking-tight">
             {formatPesos(PLANS.pro.price)}
           </span>{" "}
-          <span className="text-muted-foreground">por mes</span>
+          <span className="text-muted-foreground">ARS por mes</span>
         </p>
         <ul className="mt-6 space-y-3">
           {PRO_FEATURES.map((feature) => (
