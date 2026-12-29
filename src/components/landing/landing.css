@@ -1,3 +1,32 @@
+/* Colors have one job each: yellow is the answer and the action, `--customer`
+   is whoever asks, and every surface is a depth of the same blue. */
+html:has(.landing) {
+  --customer: oklch(0.52 0.17 268);
+  --customer-foreground: oklch(0.99 0.004 262);
+}
+
+/* The dashboard's dark theme is almost gray, and next to the ink it looks like
+   another site. Here the whole page is ink, one step deeper than the hero. */
+html.dark:has(.landing) {
+  --background: oklch(0.215 0.092 268);
+  --foreground: oklch(0.97 0.012 262);
+  --card: oklch(0.252 0.107 268);
+  --card-foreground: oklch(0.97 0.012 262);
+  --popover: oklch(0.27 0.108 268);
+  --popover-foreground: oklch(0.97 0.012 262);
+  --primary: var(--marker);
+  --primary-foreground: var(--marker-foreground);
+  --secondary: oklch(0.33 0.12 268);
+  --secondary-foreground: oklch(0.97 0.012 262);
+  --muted: oklch(0.31 0.115 268);
+  --muted-foreground: oklch(0.81 0.052 268);
+  --accent: oklch(0.35 0.125 268);
+  --accent-foreground: oklch(0.97 0.012 262);
+  --border: oklch(0.8 0.1 268 / 20%);
+  --input: oklch(0.8 0.1 268 / 30%);
+  --ring: var(--marker);
+}
+
 /* Ink: the blue surface of the header, the hero and the last section. It
    redefines the theme tokens, so any component inside it adapts by itself. */
 .ink {
@@ -13,11 +42,6 @@
   --ring: var(--marker);
   background: var(--background);
   color: var(--foreground);
-}
-.dark .ink {
-  --background: oklch(0.25 0.1 268);
-  --card: oklch(0.32 0.115 268);
-  --muted: oklch(0.33 0.11 268);
 }
 
 /* Paper stays white in both themes, because it is a printed document. */
