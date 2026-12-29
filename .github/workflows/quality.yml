@@ -27,6 +27,8 @@ jobs:
       AWS_ACCESS_KEY_ID: placeholder
       AWS_SECRET_ACCESS_KEY: placeholder
       REDIS_URL: redis://localhost:6379
+      MERCADOPAGO_ACCESS_TOKEN: placeholder
+      MERCADOPAGO_WEBHOOK_SECRET: placeholder
       NEXT_TELEMETRY_DISABLED: 1
     steps:
       - uses: actions/checkout@v7

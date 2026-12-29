@@ -47,6 +47,11 @@ const QUESTIONS = [
       "No. Los documentos y las conversaciones de cada empresa están separados. Ten en cuenta que el agente usa tus documentos para responder al público, así que no subas información confidencial.",
   },
   {
+    question: "¿Qué pasa si se terminan las respuestas del mes?",
+    answer:
+      "El chat avisa que no puede responder hasta que el plan se renueva. En tu panel ves cuántas te quedan y te avisamos cuando están por terminarse. No hay cargos extra.",
+  },
+  {
     question: "¿Puedo pausar el agente?",
     answer:
       "Sí, cuando quieras. El enlace muestra que el chat no está disponible, y tus documentos y conversaciones se conservan.",

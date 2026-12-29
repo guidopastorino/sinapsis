@@ -5,6 +5,7 @@ import {
   integer,
   pgEnum,
   pgTable,
+  primaryKey,
   text,
   timestamp,
   unique,
@@ -167,5 +168,86 @@ export const message = pgTable(
       table.conversationId,
       table.createdAt,
     ),
+  ],
+);
+
+/** Same names as the statuses of a Mercado Pago subscription. */
+export const subscriptionStatus = pgEnum("subscription_status", [
+  "pending",
+  "authorized",
+  "paused",
+  "cancelled",
+]);
+
+/**
+ * Links to pay the Pro plan. Each one is a Mercado Pago plan made for a single
+ * company, which tells us who paid. A company has at most one open link: it is
+ * reused until someone pays, and then it is closed.
+ */
+export const checkout = pgTable(
+  "checkout",
+  {
+    /** Id of the plan ("preapproval_plan") in Mercado Pago. */
+    id: text("id").primaryKey(),
+    organizationId: text("organization_id")
+      .notNull()
+      .references(() => organization.id, { onDelete: "cascade" }),
+    /** Monthly price in whole pesos. */
+    amount: integer("amount").notNull(),
+    url: text("url").notNull(),
+    isOpen: boolean("is_open").default(true).notNull(),
+    /** Last time we looked for a payment made with this link. */
+    syncedAt: timestamp("synced_at", { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+    createdAt,
+  },
+  (table) => [index("checkout_organization_idx").on(table.organizationId)],
+);
+
+/**
+ * Subscriptions paid in Mercado Pago. A company gets a new row each time it
+ * subscribes again, because a cancelled subscription cannot be reactivated.
+ */
+export const subscription = pgTable(
+  "subscription",
+  {
+    /** Id of the subscription ("preapproval") in Mercado Pago. */
+    id: text("id").primaryKey(),
+    organizationId: text("organization_id")
+      .notNull()
+      .references(() => organization.id, { onDelete: "cascade" }),
+    status: subscriptionStatus("status").notNull(),
+    /** Monthly price in whole pesos, fixed when the company subscribed. */
+    amount: integer("amount").notNull(),
+    /** Last approved charge and the month it pays for. Empty until then. */
+    paidChargeId: text("paid_charge_id"),
+    periodStart: timestamp("period_start", { withTimezone: true }),
+    periodEnd: timestamp("period_end", { withTimezone: true }),
+    /** Last time the row was compared with Mercado Pago. */
+    syncedAt: timestamp("synced_at", { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+    createdAt,
+    updatedAt,
+  },
+  (table) => [index("subscription_organization_idx").on(table.organizationId)],
+);
+
+/** Answers used by a company in each period. A new period starts from zero. */
+export const usage = pgTable(
+  "usage",
+  {
+    organizationId: text("organization_id")
+      .notNull()
+      .references(() => organization.id, { onDelete: "cascade" }),
+    periodStart: timestamp("period_start", { withTimezone: true }).notNull(),
+    /** Answers to customers. */
+    responses: integer("responses").default(0).notNull(),
+    /** Answers to the team's own tests, when the plan counts them apart. */
+    testResponses: integer("test_responses").default(0).notNull(),
+  },
+  (table) => [
+    primaryKey({ columns: [table.organizationId, table.periodStart] }),
   ],
 );

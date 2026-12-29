@@ -12,6 +12,7 @@ import { AGENT_LANGUAGES } from "@/lib/languages";
 import type { AgentProfile } from "../agents";
 import { chatModel } from "../ai/models";
 import { ApiError } from "../api";
+import { takeResponse } from "../billing/usage";
 import { searchKnowledge } from "../knowledge/search";
 import { resolveLanguage } from "./language";
 import { planSearch } from "./plan-search";
@@ -78,8 +79,26 @@ async function saveCustomerMessage(
   return previous.reverse();
 }
 
-/** Answers a customer message using only the documents of the agent's company. */
+/**
+ * Answers a customer message using only the documents of the agent's company.
+ * Each answer counts towards the company's plan, unless it could not be given.
+ */
 export async function replyToMessage(input: ReplyInput): Promise<Response> {
+  const giveBack = await takeResponse(input.agent.organizationId, {
+    isTest: input.isPreview,
+  });
+  try {
+    return await generateReply(input, giveBack);
+  } catch (error) {
+    await giveBack();
+    throw error;
+  }
+}
+
+async function generateReply(
+  input: ReplyInput,
+  giveBack: () => Promise<void>,
+): Promise<Response> {
   const { agent, conversationId, text } = input;
   const history = await saveCustomerMessage(input);
 
@@ -98,6 +117,7 @@ export async function replyToMessage(input: ReplyInput): Promise<Response> {
     ),
   ]);
 
+  let wasAnswered = false;
   const result = streamText({
     model: chatModel,
     temperature: 0.2,
@@ -122,6 +142,7 @@ export async function replyToMessage(input: ReplyInput): Promise<Response> {
     ],
     onEnd: async ({ text: answer }) => {
       if (!answer.trim()) return;
+      wasAnswered = true;
       await db
         .insert(message)
         .values({ conversationId, role: "assistant", content: answer });
@@ -131,6 +152,7 @@ export async function replyToMessage(input: ReplyInput): Promise<Response> {
   // Finish and save the answer even if the customer closes the page.
   after(async () => {
     await result.consumeStream();
+    if (!wasAnswered) await giveBack();
   });
 
   return createUIMessageStreamResponse({

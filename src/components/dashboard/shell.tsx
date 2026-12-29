@@ -4,6 +4,7 @@ import {
   BookOpenTextIcon,
   BotIcon,
   ChevronsUpDownIcon,
+  CreditCardIcon,
   LayoutDashboardIcon,
   LogOutIcon,
   MessagesSquareIcon,
@@ -38,6 +39,7 @@ const SECTIONS = [
     label: "Conversaciones",
     icon: MessagesSquareIcon,
   },
+  { href: "/dashboard/plan", label: "Plan", icon: CreditCardIcon },
   { href: "/dashboard/settings", label: "Empresa", icon: SettingsIcon },
 ] as const;
 

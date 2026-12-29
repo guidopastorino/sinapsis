@@ -15,6 +15,20 @@
       "when": 1798387164297,
       "tag": "0001_initial_schema",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1798497339049,
+      "tag": "0002_subscriptions_and_usage",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1798499851969,
+      "tag": "0003_checkout_links",
+      "breakpoints": true
     }
   ]
 }

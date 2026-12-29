@@ -9,6 +9,9 @@ import { enforceRateLimit } from "@/server/rate-limit";
 export const maxDuration = 60;
 
 const MESSAGES_PER_MINUTE = 20;
+// Keeps one visitor from using up the company's plan. Generous, because the
+// people of an office or a mobile network can share an IP.
+const MESSAGES_PER_DAY = 50;
 
 async function requireAgent(slug: string) {
   const agent = await getPublishedAgent(slug);
@@ -40,10 +43,9 @@ export function POST(
     const agent = await requireAgent((await params).slug);
     const ip =
       request.headers.get("x-forwarded-for")?.split(",")[0].trim() ?? "unknown";
-    await enforceRateLimit(
-      `chat:${agent.organizationId}:${ip}`,
-      MESSAGES_PER_MINUTE,
-    );
+    const visitor = `chat:${agent.organizationId}:${ip}`;
+    await enforceRateLimit(visitor, MESSAGES_PER_MINUTE);
+    await enforceRateLimit(visitor, MESSAGES_PER_DAY, "day");
 
     const body = await readJson(request, chatRequestSchema);
     return replyToMessage({

@@ -1,6 +1,8 @@
+import { count, eq } from "drizzle-orm";
 import { after } from "next/server";
 import { db } from "@/db";
-import { document } from "@/db/schema";
+import { document, organization } from "@/db/schema";
+import { MAX_DOCUMENTS } from "@/lib/plans";
 import { MAX_FILE_SIZE } from "@/lib/upload";
 import { ApiError, handlePrivate } from "@/server/api";
 import { listDocuments } from "@/server/knowledge/documents";
@@ -30,16 +32,35 @@ export function POST(request: Request) {
     const kind = detectKind(file.name, content);
     if (!kind) throw new ApiError(415, "Solo se aceptan archivos PDF o TXT.");
 
-    const [created] = await db
-      .insert(document)
-      .values({
-        organizationId: workspace.id,
-        name: file.name.slice(0, 200),
-        kind,
-        size: file.size,
-        content,
-      })
-      .returning({ id: document.id });
+    const created = await db.transaction(async (tx) => {
+      // Uploads of one company wait for each other, so none skips the limit.
+      await tx
+        .select({ id: organization.id })
+        .from(organization)
+        .where(eq(organization.id, workspace.id))
+        .for("no key update");
+      const [documents] = await tx
+        .select({ total: count() })
+        .from(document)
+        .where(eq(document.organizationId, workspace.id));
+      if (documents.total >= MAX_DOCUMENTS) {
+        throw new ApiError(
+          409,
+          `Puedes tener hasta ${MAX_DOCUMENTS} documentos. Elimina alguno para subir otro.`,
+        );
+      }
+      const [row] = await tx
+        .insert(document)
+        .values({
+          organizationId: workspace.id,
+          name: file.name.slice(0, 200),
+          kind,
+          size: file.size,
+          content,
+        })
+        .returning({ id: document.id });
+      return row;
+    });
 
     after(() => processDocument(created.id));
     return Response.json(created, { status: 201 });

@@ -7,6 +7,7 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
 import { api } from "@/lib/api-client";
+import { MAX_DOCUMENTS } from "@/lib/plans";
 import { documentsQuery } from "@/lib/queries";
 import { MAX_FILE_SIZE } from "@/lib/upload";
 import { cn } from "@/lib/utils";
@@ -72,7 +73,7 @@ export function UploadArea() {
       <p>
         Arrastra tus archivos aquí
         <span className="block text-muted-foreground text-sm">
-          PDF o TXT, hasta 4 MB cada uno
+          PDF o TXT, hasta 4 MB cada uno y {MAX_DOCUMENTS} en total
         </span>
       </p>
       <Button

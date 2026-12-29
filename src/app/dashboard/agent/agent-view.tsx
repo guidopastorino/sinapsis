@@ -109,13 +109,19 @@ function AgentContent({
             agentName={agent.name}
             organizationName={workspace.name}
             welcomeMessage={agent.welcomeMessage}
-            labels={chatLabels("es")}
+            labels={PREVIEW_LABELS}
           />
         </section>
       </div>
     </div>
   );
 }
+
+const PREVIEW_LABELS = {
+  ...chatLabels("es"),
+  noResponses:
+    "No quedan respuestas en tu plan este mes. Mira tu consumo en Plan.",
+};
 
 const PUBLICATION: Record<
   AgentStatus,
