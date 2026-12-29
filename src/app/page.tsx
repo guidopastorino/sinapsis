@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { AroundTheClock } from "@/components/landing/around-the-clock";
 import { Demo } from "@/components/landing/demo";
 import { Faq } from "@/components/landing/faq";
 import { HowItWorks } from "@/components/landing/how-it-works";
@@ -70,6 +71,7 @@ export default function Home() {
         </section>
 
         <Languages />
+        <AroundTheClock />
         <HowItWorks />
         <Insights />
         <UseCases />

@@ -44,6 +44,42 @@ html.dark:has(.landing) {
   color: var(--foreground);
 }
 
+/* The ink gets darker with `--night`, from 0 to 1. See AroundTheClock. */
+.nightfall {
+  --background: color-mix(
+    in oklch,
+    oklch(0.29 0.125 268),
+    oklch(0.195 0.09 268) calc(var(--night, 0) * 100%)
+  );
+}
+/* The sun goes around the dial and becomes a moon: a disc of the sky's color
+   slides over it. */
+.orbit {
+  position: absolute;
+  inset: 0;
+  rotate: var(--turn);
+}
+.orbit-star {
+  position: absolute;
+  top: 4%;
+  left: 50%;
+  width: 17%;
+  aspect-ratio: 1;
+  overflow: hidden;
+  border-radius: 50%;
+  background: var(--marker);
+  translate: -50% -50%;
+  rotate: calc(var(--turn) * -1);
+}
+.orbit-star::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: var(--background);
+  translate: calc(105% - var(--night, 0) * 70%) -18%;
+}
+
 /* Paper stays white in both themes, because it is a printed document. */
 .paper {
   --foreground: oklch(0.23 0.035 268);
