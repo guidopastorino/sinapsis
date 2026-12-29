@@ -8,7 +8,7 @@ export function Pricing() {
   return (
     <section
       id="precio"
-      className="mx-auto grid max-w-6xl scroll-mt-16 gap-10 px-5 pb-20 lg:grid-cols-[1fr_1.35fr] lg:gap-20 lg:pb-28"
+      className="mx-auto grid max-w-6xl scroll-mt-16 gap-10 px-5 py-20 lg:grid-cols-[1fr_1.35fr] lg:gap-20 lg:py-28"
     >
       <div>
         <h2 className="font-semibold text-4xl leading-[1.05] tracking-tight sm:text-5xl">
