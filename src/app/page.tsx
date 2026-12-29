@@ -134,7 +134,7 @@ export default function Home() {
 
 function FreeNote() {
   return (
-    <p className="mt-4 text-muted-foreground">
+    <p className="mt-4 text-balance text-muted-foreground">
       Gratis hasta {PLANS.free.responses} respuestas por mes, sin tarjeta.
     </p>
   );
