@@ -1,4 +1,6 @@
+import type { CSSProperties } from "react";
 import { cn } from "@/lib/utils";
+import { InView } from "./in-view";
 
 const ROWS = [
   [
@@ -38,7 +40,7 @@ export function Languages() {
           charla.
         </p>
       </div>
-      <div className="mt-14 space-y-3 sm:space-y-5">
+      <InView className="mt-14 space-y-3 sm:space-y-5">
         {ROWS.map((row, index) => (
           <ul
             key={row[0].text}
@@ -49,12 +51,17 @@ export function Languages() {
           >
             {row.map(({ lang, text, marked }) => (
               <li key={text} lang={lang}>
-                <span className={cn(marked && "marker")}>{text}</span>
+                <span
+                  className={cn(marked && "marker view-marker")}
+                  style={{ "--delay": `${index * 350}ms` } as CSSProperties}
+                >
+                  {text}
+                </span>
               </li>
             ))}
           </ul>
         ))}
-      </div>
+      </InView>
     </section>
   );
 }

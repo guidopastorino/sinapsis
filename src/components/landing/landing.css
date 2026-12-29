@@ -280,6 +280,19 @@ html.dark:has(.landing) {
     .drift-back {
       animation-direction: reverse;
     }
+    /* Its tip stays at 60% of the screen's height while it goes down. */
+    .step-stroke {
+      transform-origin: top;
+      animation: grow-y linear both;
+      animation-timeline: view();
+      animation-range: cover 40vh cover calc(100% - 60vh);
+    }
+    /* The hero's document straightens as the page starts to move. */
+    .paper-settle {
+      animation: settle linear both;
+      animation-timeline: scroll(root);
+      animation-range: 0 70vh;
+    }
   }
 
   /* --- FAQ: opens with its real height where the browser can animate it --- */
@@ -346,6 +359,17 @@ html.dark:has(.landing) {
 @keyframes grow-x {
   from {
     transform: scaleX(0);
+  }
+}
+@keyframes grow-y {
+  from {
+    transform: scaleY(0);
+  }
+}
+@keyframes settle {
+  to {
+    rotate: 1.5deg;
+    translate: 0 -1.5rem;
   }
 }
 @keyframes grow {

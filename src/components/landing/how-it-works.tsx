@@ -115,9 +115,18 @@ function Step({
   children: ReactNode;
 }) {
   return (
-    <li>
-      <h3 className="flex items-baseline gap-3 font-semibold text-2xl tracking-tight">
-        <span className="marker mx-0 px-2">{number}</span>
+    <li className="group relative sm:pl-14">
+      {/* The stroke that goes down to the next step. */}
+      <span
+        aria-hidden="true"
+        className="absolute top-10 -bottom-16 left-[0.9rem] w-1 rounded-full bg-border group-last:hidden max-sm:hidden lg:-bottom-24"
+      >
+        <span className="step-stroke block size-full rounded-full bg-marker" />
+      </span>
+      <h3 className="flex items-center gap-3 font-semibold text-2xl tracking-tight">
+        <span className="grid size-8 shrink-0 place-items-center rounded-md bg-marker text-marker-foreground text-xl sm:absolute sm:left-0">
+          {number}
+        </span>
         {title}
       </h3>
       <p className="mt-3 max-w-[56ch] text-muted-foreground">{text}</p>

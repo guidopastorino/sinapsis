@@ -97,32 +97,34 @@ export function Demo() {
       className="grid gap-y-5 md:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]"
       style={{ "--cycle": `${CYCLE_MS}ms` } as CSSProperties}
     >
-      <div className="paper paper-in -rotate-[1.5deg] rounded-sm px-6 pt-7 pb-8 shadow-[0_30px_60px_-20px_oklch(0.12_0.08_268/0.7)] sm:px-9 md:-mb-24 md:pt-9 md:pb-32">
-        <p className="font-heading font-semibold text-2xl leading-tight tracking-tight">
-          Envíos, cambios y horarios
-        </p>
-        <p className="mt-1 text-muted-foreground text-sm">Café Ñandú</p>
-        {DOCUMENT.map(({ heading, lines }) => (
-          <div key={heading} className="mt-5">
-            <p className="font-semibold">{heading}</p>
-            <ul className="mt-1 space-y-1 leading-relaxed">
-              {lines.map((text) => {
-                const marked = text === example.line;
-                return (
-                  <li key={text}>
-                    <span
-                      key={marked ? selected : "plain"}
-                      ref={marked ? line : undefined}
-                      className={cn(marked && "marker demo-line")}
-                    >
-                      {text}
-                    </span>
-                  </li>
-                );
-              })}
-            </ul>
-          </div>
-        ))}
+      <div className="paper-settle">
+        <div className="paper paper-in -rotate-[1.5deg] rounded-sm px-6 pt-7 pb-8 shadow-[0_30px_60px_-20px_oklch(0.12_0.08_268/0.7)] sm:px-9 md:-mb-24 md:pt-9 md:pb-32">
+          <p className="font-heading font-semibold text-2xl leading-tight tracking-tight">
+            Envíos, cambios y horarios
+          </p>
+          <p className="mt-1 text-muted-foreground text-sm">Café Ñandú</p>
+          {DOCUMENT.map(({ heading, lines }) => (
+            <div key={heading} className="mt-5">
+              <p className="font-semibold">{heading}</p>
+              <ul className="mt-1 space-y-1 leading-relaxed">
+                {lines.map((text) => {
+                  const marked = text === example.line;
+                  return (
+                    <li key={text}>
+                      <span
+                        key={marked ? selected : "plain"}
+                        ref={marked ? line : undefined}
+                        className={cn(marked && "marker demo-line")}
+                      >
+                        {text}
+                      </span>
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
+          ))}
+        </div>
       </div>
 
       <div className="z-10 flex flex-col gap-5 md:-ml-12 md:py-10">
