@@ -13,7 +13,7 @@ export function ConversationView({ id }: { id: string }) {
   const query = useQuery(conversationQuery(id));
 
   return (
-    <>
+    <div className="mx-auto max-w-2xl">
       <Link
         href="/dashboard/conversations"
         className="mb-4 inline-flex items-center gap-1.5 text-muted-foreground text-sm hover:text-foreground"
@@ -27,7 +27,7 @@ export function ConversationView({ id }: { id: string }) {
               title="Conversación"
               description={`Empezó el ${formatDateTime(createdAt)}`}
             />
-            <ol className="max-w-2xl space-y-5">
+            <ol className="space-y-5">
               {messages.map(({ id, role, content, createdAt }) => (
                 <li key={id}>
                   <MessageBubble
@@ -48,6 +48,6 @@ export function ConversationView({ id }: { id: string }) {
           </>
         )}
       </QueryState>
-    </>
+    </div>
   );
 }

@@ -37,13 +37,13 @@ export function PlanView() {
     queries: [billingQuery, workspaceQuery],
   });
   return (
-    <>
+    <div className="mx-auto max-w-2xl">
       <PageHeader title="Plan" />
       <QueryState query={workspace}>
         {({ role }) => (
           <QueryState query={billing}>
             {(data) => (
-              <div className="max-w-2xl space-y-6">
+              <div className="space-y-6">
                 <CurrentPlan billing={data} />
                 <Subscription billing={data} isOwner={role === "owner"} />
               </div>
@@ -51,7 +51,7 @@ export function PlanView() {
           </QueryState>
         )}
       </QueryState>
-    </>
+    </div>
   );
 }
 
