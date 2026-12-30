@@ -86,7 +86,7 @@ export function HowItWorks() {
             </div>
             <p
               style={delay(500)}
-              className="view-pop ml-auto w-fit max-w-[85%] rounded-2xl rounded-br-sm bg-(--customer) px-4 py-2 text-(--customer-foreground)"
+              className="view-pop ml-auto w-fit max-w-[85%] rounded-2xl rounded-br-sm bg-primary px-4 py-2 text-primary-foreground"
             >
               Hola, ¿tienen café descafeinado?
             </p>

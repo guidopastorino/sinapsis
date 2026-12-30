@@ -105,7 +105,7 @@ function Question({ at, children }: { at: number; children: string }) {
   return (
     <p
       style={delay(at)}
-      className="view-pop ml-auto w-fit max-w-[85%] rounded-2xl rounded-br-sm bg-(--customer) px-4 py-2.5 text-(--customer-foreground)"
+      className="view-pop ml-auto w-fit max-w-[85%] rounded-2xl rounded-br-sm bg-primary px-4 py-2.5 text-primary-foreground"
     >
       {children}
     </p>

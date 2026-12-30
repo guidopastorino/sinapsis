@@ -33,7 +33,7 @@ const LAST_QUESTIONS: { text: string; lang?: string }[] = [
 export default function Home() {
   return (
     <>
-      <header className="ink sticky top-0 z-40">
+      <header className="sticky top-0 z-40 border-b bg-background">
         <div className="mx-auto flex w-full max-w-6xl items-center gap-2 px-5 py-3">
           <Logo className="mr-auto" />
           <nav aria-label="Secciones" className="mr-4 flex gap-1 max-md:hidden">
@@ -51,7 +51,7 @@ export default function Home() {
       </header>
 
       <main className="landing flex-1">
-        <section className="ink overflow-hidden">
+        <section className="overflow-hidden border-b">
           <div className="mx-auto max-w-6xl px-5 pt-10 pb-14 md:pb-0 lg:pt-14">
             <h1 className="font-semibold text-[clamp(2.5rem,7vw,5.1rem)] leading-[0.98] tracking-[-0.035em]">
               <span className="rise">
@@ -89,7 +89,7 @@ export default function Home() {
         <Pricing />
         <Faq />
 
-        <section className="ink">
+        <section className="border-t">
           <InView className="mx-auto max-w-6xl px-5 py-24 lg:py-32">
             <ul className="mb-10 flex flex-wrap items-end gap-3 text-lg">
               {LAST_QUESTIONS.map(({ text, lang }, index) => (
@@ -97,7 +97,7 @@ export default function Home() {
                   key={text}
                   lang={lang}
                   style={{ "--delay": `${index * 220}ms` } as CSSProperties}
-                  className="view-pop rounded-2xl rounded-bl-sm bg-(--customer) px-4 py-2.5 text-(--customer-foreground) leading-snug"
+                  className="view-pop rounded-2xl rounded-bl-sm bg-primary px-4 py-2.5 text-primary-foreground leading-snug"
                 >
                   {text}
                 </li>
@@ -115,7 +115,7 @@ export default function Home() {
         </section>
       </main>
 
-      <footer className="ink border-t">
+      <footer className="border-t">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-6 gap-y-3 px-5 py-8 text-muted-foreground text-sm">
           <Logo className="mr-auto text-foreground" />
           {SECTIONS.map(({ href, label }) => (

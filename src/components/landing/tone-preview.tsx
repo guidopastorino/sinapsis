@@ -36,7 +36,7 @@ export function TonePreview() {
         ))}
       </div>
       <div className="mt-5 min-h-44 space-y-3 sm:min-h-36">
-        <p className="ml-auto w-fit max-w-[85%] rounded-2xl rounded-br-sm bg-(--customer) px-4 py-2 text-(--customer-foreground)">
+        <p className="ml-auto w-fit max-w-[85%] rounded-2xl rounded-br-sm bg-primary px-4 py-2 text-primary-foreground">
           ¿Puedo cambiar un producto?
         </p>
         <p
