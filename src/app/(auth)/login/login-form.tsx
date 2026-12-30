@@ -63,7 +63,7 @@ export function LoginForm() {
       </FieldGroup>
       <p className="mt-6 text-muted-foreground text-sm">
         ¿Aún no tienes cuenta?{" "}
-        <Link href="/sign-up" className="text-primary underline">
+        <Link href="/sign-up" className="text-foreground underline">
           Crear cuenta
         </Link>
       </p>

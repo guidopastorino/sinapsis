@@ -105,7 +105,7 @@ export function AroundTheClock() {
   return (
     <section
       ref={section}
-      className="ink nightfall"
+      className="nightfall"
       style={
         { "--turn": `${toTurn(EXCHANGES[0].minutes)}turn` } as CSSProperties
       }
@@ -123,7 +123,7 @@ export function AroundTheClock() {
 
           <div
             aria-hidden="true"
-            className="z-10 flex items-center gap-4 bg-(--background) max-lg:sticky max-lg:top-14 max-lg:mt-8 max-lg:py-3 lg:relative lg:mt-12 lg:size-64 lg:justify-center lg:bg-transparent"
+            className="z-10 flex items-center gap-4 bg-(--sky) max-lg:sticky max-lg:top-14 max-lg:mt-8 max-lg:py-3 lg:relative lg:mt-12 lg:size-64 lg:justify-center lg:bg-transparent"
           >
             <div className="relative size-14 shrink-0 lg:absolute lg:inset-0 lg:size-full">
               <svg viewBox="0 0 200 200" className="size-full overflow-visible">
@@ -176,7 +176,7 @@ export function AroundTheClock() {
               <InView className="mt-4 space-y-3 text-lg leading-snug">
                 <p
                   lang={lang}
-                  className="view-pop ml-auto w-fit max-w-[85%] rounded-2xl rounded-br-sm bg-(--customer) px-4 py-2.5 text-(--customer-foreground)"
+                  className="view-pop ml-auto w-fit max-w-[85%] rounded-2xl rounded-br-sm bg-primary px-4 py-2.5 text-primary-foreground"
                 >
                   {question}
                 </p>

@@ -20,11 +20,11 @@ import type { WorkspaceInfo } from "@/lib/types";
 export function SettingsView() {
   const query = useQuery(workspaceQuery);
   return (
-    <>
+    <div className="mx-auto max-w-2xl">
       <PageHeader title="Empresa" />
       <QueryState query={query}>
         {(workspace) => (
-          <div className="max-w-2xl space-y-6">
+          <div className="space-y-6">
             <section className="space-y-3 rounded-xl border bg-card p-5">
               <h2 className="font-semibold text-lg">Enlace del chat</h2>
               <PublicLink slug={workspace.slug} />
@@ -36,7 +36,7 @@ export function SettingsView() {
           </div>
         )}
       </QueryState>
-    </>
+    </div>
   );
 }
 

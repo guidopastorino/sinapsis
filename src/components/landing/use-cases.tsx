@@ -60,7 +60,7 @@ export function UseCases() {
             <InView className="space-y-2 leading-snug">
               <p
                 lang={lang}
-                className="view-pop ml-auto w-fit max-w-[88%] rounded-2xl rounded-br-sm bg-(--customer) px-4 py-2 text-(--customer-foreground)"
+                className="view-pop ml-auto w-fit max-w-[88%] rounded-2xl rounded-br-sm bg-primary px-4 py-2 text-primary-foreground"
               >
                 {question}
               </p>

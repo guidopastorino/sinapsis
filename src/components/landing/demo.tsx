@@ -98,7 +98,7 @@ export function Demo() {
       style={{ "--cycle": `${CYCLE_MS}ms` } as CSSProperties}
     >
       <div className="paper-settle">
-        <div className="paper paper-in -rotate-[1.5deg] rounded-sm px-6 pt-7 pb-8 shadow-[0_30px_60px_-20px_oklch(0.12_0.08_268/0.7)] sm:px-9 md:-mb-24 md:pt-9 md:pb-32">
+        <div className="paper paper-in -rotate-[1.5deg] rounded-sm px-6 pt-7 pb-8 shadow-2xl ring-1 ring-foreground/10 sm:px-9 md:-mb-24 md:pt-9 md:pb-32">
           <p className="font-heading font-semibold text-2xl leading-tight tracking-tight">
             Envíos, cambios y horarios
           </p>
@@ -134,7 +134,7 @@ export function Demo() {
           aria-live={playing ? "off" : "polite"}
           className="flex min-h-44 flex-col gap-4 text-lg leading-snug"
         >
-          <p className="demo-question ml-auto w-fit max-w-[85%] rounded-2xl rounded-br-sm bg-(--customer) px-4 py-2.5 text-(--customer-foreground) shadow-lg">
+          <p className="demo-question ml-auto w-fit max-w-[85%] rounded-2xl rounded-br-sm bg-primary px-4 py-2.5 text-primary-foreground shadow-lg">
             {example.question}
           </p>
           {example.line ? (
@@ -173,7 +173,7 @@ export function Demo() {
               {playing && index === selected && (
                 <span
                   aria-hidden="true"
-                  className="demo-progress absolute inset-0 origin-left bg-white/15"
+                  className="demo-progress absolute inset-0 origin-left bg-foreground/10"
                 />
               )}
               <span className="relative">{label}</span>

@@ -24,7 +24,8 @@ export function UsageMeter({
         <div
           className={cn(
             "h-full rounded-full",
-            isFull ? "bg-destructive" : "bg-primary",
+            // The dark theme's primary is a button color: too dark for a bar.
+            isFull ? "bg-destructive" : "bg-primary dark:bg-sidebar-primary",
           )}
           style={{ width: `${Math.min(used / limit, 1) * 100}%` }}
         />

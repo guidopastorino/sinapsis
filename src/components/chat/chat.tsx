@@ -225,7 +225,11 @@ function Conversation({
         }}
         className="min-h-0 flex-1 space-y-4 overflow-y-auto overscroll-contain p-4"
       >
-        <MessageBubble author="assistant" text={welcomeMessage} />
+        <MessageBubble
+          author="assistant"
+          text={welcomeMessage}
+          labels={labels}
+        />
         {messages.map((message) => {
           const text = textOf(message);
           if (!text || message.role === "system") return null;
@@ -234,6 +238,7 @@ function Conversation({
               key={message.id}
               author={message.role}
               text={text}
+              labels={labels}
               streaming={status === "streaming" && message === last}
             />
           );
