@@ -47,7 +47,7 @@ export function HowItWorks() {
                   <span className="mt-1.5 block h-1 overflow-hidden rounded-full bg-muted">
                     <span
                       style={delay(350 + index * 260)}
-                      className="view-bar block h-full rounded-full bg-primary"
+                      className="view-bar block h-full rounded-full bg-primary dark:bg-sidebar-primary"
                     />
                   </span>
                 </span>
@@ -80,7 +80,7 @@ export function HowItWorks() {
               <span className="min-w-0 flex-1 truncate">
                 /chat/<span className="font-semibold">cafe-nandu</span>
               </span>
-              <span className="flex items-center gap-1.5 rounded-lg bg-primary px-3 py-1.5 font-medium text-primary-foreground text-sm">
+              <span className="flex items-center gap-1.5 rounded-full bg-primary px-3 py-1.5 font-medium text-primary-foreground text-sm">
                 <CopyIcon aria-hidden="true" className="size-4" /> Copiar
               </span>
             </div>

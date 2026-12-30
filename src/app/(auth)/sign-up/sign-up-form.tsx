@@ -71,7 +71,7 @@ export function SignUpForm() {
       </FieldGroup>
       <p className="mt-6 text-muted-foreground text-sm">
         ¿Ya tienes cuenta?{" "}
-        <Link href="/login" className="text-primary underline">
+        <Link href="/login" className="text-foreground underline">
           Iniciar sesión
         </Link>
       </p>
