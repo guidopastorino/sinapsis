@@ -1,15 +1,18 @@
 import type { ReactNode } from "react";
+import type { ChatLabels } from "@/lib/chat-labels";
 import { cn } from "@/lib/utils";
 import { Markdown } from "./markdown";
 
 export function MessageBubble({
   author,
   text,
+  labels,
   streaming,
   footer,
 }: {
   author: "user" | "assistant";
   text: string;
+  labels: ChatLabels;
   streaming?: boolean;
   footer?: ReactNode;
 }) {
@@ -26,7 +29,13 @@ export function MessageBubble({
             : "rounded-bl-sm border bg-card",
         )}
       >
-        {isUser ? text : <Markdown streaming={streaming}>{text}</Markdown>}
+        {isUser ? (
+          text
+        ) : (
+          <Markdown labels={labels} streaming={streaming}>
+            {text}
+          </Markdown>
+        )}
       </div>
       {footer}
     </div>

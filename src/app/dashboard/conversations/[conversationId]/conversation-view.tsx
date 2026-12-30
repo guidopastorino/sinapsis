@@ -6,6 +6,7 @@ import Link from "next/link";
 import { MessageBubble } from "@/components/chat/message-bubble";
 import { PageHeader } from "@/components/dashboard/page-header";
 import { QueryState } from "@/components/dashboard/query-state";
+import { chatLabels } from "@/lib/chat-labels";
 import { formatDateTime } from "@/lib/format";
 import { conversationQuery } from "@/lib/queries";
 
@@ -33,6 +34,7 @@ export function ConversationView({ id }: { id: string }) {
                   <MessageBubble
                     author={role}
                     text={content}
+                    labels={chatLabels("es")}
                     footer={
                       <span className="px-1 text-muted-foreground text-xs">
                         {role === "user" ? "Cliente" : "Agente"},{" "}
