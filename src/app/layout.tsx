@@ -1,13 +1,10 @@
 import type { Metadata } from "next";
-import { Bricolage_Grotesque, Instrument_Sans } from "next/font/google";
+import { DM_Sans, Outfit } from "next/font/google";
 import { Providers } from "@/components/providers";
 import "./globals.css";
 
-const body = Instrument_Sans({ variable: "--font-body", subsets: ["latin"] });
-const display = Bricolage_Grotesque({
-  variable: "--font-display",
-  subsets: ["latin"],
-});
+const sans = DM_Sans({ variable: "--font-sans", subsets: ["latin"] });
+const heading = Outfit({ variable: "--font-heading", subsets: ["latin"] });
 
 export const metadata: Metadata = {
   metadataBase: new URL(
@@ -22,7 +19,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="es"
-      className={`${body.variable} ${display.variable} h-full antialiased`}
+      className={`${sans.variable} ${heading.variable} h-full antialiased`}
       // next-themes sets the theme class before React hydrates.
       suppressHydrationWarning
     >
