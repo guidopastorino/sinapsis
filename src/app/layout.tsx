@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { DM_Sans, Outfit } from "next/font/google";
+import NextTopLoader from "nextjs-toploader";
 import { Providers } from "@/components/providers";
 import "./globals.css";
 
@@ -24,6 +25,12 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       suppressHydrationWarning
     >
       <body className="flex min-h-full flex-col">
+        <NextTopLoader
+          color="var(--sidebar-primary)"
+          shadow={false}
+          showSpinner={false}
+          showForHashAnchor={false}
+        />
         <Providers>{children}</Providers>
       </body>
     </html>
